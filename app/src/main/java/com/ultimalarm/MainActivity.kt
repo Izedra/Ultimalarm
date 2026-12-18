@@ -2,18 +2,57 @@ package com.ultimalarm
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import com.ultimalarm.ui.AlarmListScreen
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
+import androidx.lifecycle.viewmodel.compose.rememberViewModelStoreOwner
+import com.ultimalarm.ui.editor.AlarmEditorScreen
+import com.ultimalarm.ui.list.AlarmListScreen
 import com.ultimalarm.ui.theme.UltimalarmTheme
+
+/** Valor de la pantalla visible cuando se muestra la lista; cualquier otro es el editor. */
+private const val LIST = -1L
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        // El fondo de cristal siempre es oscuro: iconos de la barra de estado claros.
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
+        )
         setContent {
             UltimalarmTheme {
-                AlarmListScreen()
+                // LIST muestra la lista; 0 abre el editor para una alarma nueva y otro número, para esa alarma.
+                var screen by rememberSaveable { mutableStateOf(LIST) }
+                AnimatedContent(
+                    targetState = screen,
+                    transitionSpec = {
+                        (fadeIn() + scaleIn(initialScale = 0.96f)) togetherWith (fadeOut() + scaleOut(targetScale = 1.04f))
+                    },
+                    label = "screen",
+                ) { shown ->
+                    if (shown == LIST) {
+                        AlarmListScreen(onAdd = { screen = 0L }, onEdit = { screen = it.id })
+                    } else {
+                        // Cada visita al editor tiene su propio ViewModel, que se borra al salir.
+                        CompositionLocalProvider(LocalViewModelStoreOwner provides rememberViewModelStoreOwner()) {
+                            AlarmEditorScreen(alarmId = shown, onDone = { screen = LIST })
+                        }
+                    }
+                }
             }
         }
     }

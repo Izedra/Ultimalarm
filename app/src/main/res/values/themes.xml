@@ -1,3 +1,6 @@
 <resources>
-    <style name="Theme.Ultimalarm" parent="android:Theme.Material.Light.NoActionBar" />
+    <!-- Oscuro, como el fondo de cristal, para que no haya un destello blanco al abrir. -->
+    <style name="Theme.Ultimalarm" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@android:color/black</item>
+    </style>
 </resources>

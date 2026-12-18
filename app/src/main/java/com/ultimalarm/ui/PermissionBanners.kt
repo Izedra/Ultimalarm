@@ -11,12 +11,11 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -31,6 +30,10 @@ import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.ultimalarm.R
+import com.ultimalarm.ui.glass.GlassButton
+import com.ultimalarm.ui.glass.GlassShape
+import com.ultimalarm.ui.glass.glass
+import com.ultimalarm.ui.theme.glassColors
 
 /**
  * Avisos de los permisos que hacen falta para que las alarmas suenen y se vean.
@@ -88,13 +91,16 @@ private fun hasNotificationPermission(context: Context) =
 
 @Composable
 private fun Banner(text: String, onAllow: () -> Unit) {
-    Card(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
+    val colors = glassColors
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .padding(vertical = 4.dp)
+            .glass(GlassShape, colors.warning.copy(alpha = 0.14f), colors.warning.copy(alpha = 0.5f))
+            .padding(16.dp),
     ) {
-        Column(Modifier.padding(16.dp)) {
-            Text(text, style = MaterialTheme.typography.bodyMedium)
-            TextButton(onClick = onAllow) { Text(stringResource(R.string.permission_allow)) }
-        }
+        Text(text, style = MaterialTheme.typography.bodyMedium, color = colors.content)
+        Spacer(Modifier.height(12.dp))
+        GlassButton(text = stringResource(R.string.permission_allow), onClick = onAllow, accent = true)
     }
 }

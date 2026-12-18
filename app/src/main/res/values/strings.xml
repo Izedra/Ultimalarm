@@ -1,14 +1,62 @@
 <resources>
     <string name="app_name">Ultimalarm</string>
+
+    <!-- Lista -->
     <string name="no_alarms">Todavía no hay alarmas</string>
-    <string name="add_example_alarm">Añadir alarma de ejemplo</string>
+    <string name="no_alarms_hint">Pulsa + para crear la primera. Puede sonar un día concreto, cada semana o en las fechas que elijas.</string>
+    <string name="no_upcoming">No hay ninguna alarma pendiente</string>
+    <string name="add_alarm">Añadir alarma</string>
     <string name="next_ring">Próxima: %1$s</string>
+    <string name="rings_in_hours">Suena en %1$d h %2$d min</string>
+    <string name="rings_in_minutes">Suena en %1$d min</string>
     <string name="will_not_ring">No volverá a sonar</string>
+
+    <!-- Modos -->
     <string name="mode_once">Una vez</string>
     <string name="mode_weekly">Semanal</string>
     <string name="mode_dates">Días concretos</string>
-    <string name="mode_dates_yearly">Días concretos, cada año</string>
-    <string name="delete">Borrar</string>
+    <string name="every_day">Todos los días</string>
+    <string name="weekdays">Laborables</string>
+    <string name="weekend">Fin de semana</string>
+    <string name="every_year">Cada año</string>
+    <string name="date_yearly_short">%1$s ↻</string>
+    <plurals name="more_dates">
+        <item quantity="one">y %1$d más</item>
+        <item quantity="other">y %1$d más</item>
+    </plurals>
+    <string-array name="weekday_initials">
+        <item>L</item>
+        <item>M</item>
+        <item>X</item>
+        <item>J</item>
+        <item>V</item>
+        <item>S</item>
+        <item>D</item>
+    </string-array>
+
+    <!-- Editor -->
+    <string name="new_alarm">Nueva alarma</string>
+    <string name="edit_alarm">Editar alarma</string>
+    <string name="save">Guardar</string>
+    <string name="close">Cerrar</string>
+    <string name="delete_alarm">Borrar alarma</string>
+    <string name="hour">Hora</string>
+    <string name="minute">Minuto</string>
+    <string name="today_date">Hoy, %1$s</string>
+    <string name="tomorrow_date">Mañana, %1$s</string>
+    <string name="weekly_title">Se repite cada semana los días marcados</string>
+    <string name="dates_title">Toca los días en que debe sonar</string>
+    <string name="date_past">Esta fecha ya ha pasado</string>
+    <string name="remove_date">Quitar %1$s</string>
+    <string name="label_hint">Etiqueta (opcional)</string>
+    <string name="pick_weekday">Elige al menos un día de la semana</string>
+    <string name="pick_dates">Elige al menos una fecha en el calendario</string>
+    <string name="once_in_past">Ese día y esa hora ya han pasado</string>
+    <string name="dates_in_past">Todas las fechas ya han pasado</string>
+    <string name="previous_month">Mes anterior</string>
+    <string name="next_month">Mes siguiente</string>
+
+    <!-- Alarma sonando y permisos -->
     <string name="alarm_ringing_title">Alarma</string>
     <string name="snooze">Posponer</string>
     <string name="snooze_minutes">Posponer %1$d min</string>
