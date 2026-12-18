@@ -72,6 +72,7 @@ import com.ultimalarm.ui.sortedDates
 import com.ultimalarm.ui.theme.UltimalarmTheme
 import com.ultimalarm.ui.theme.glassColors
 import com.ultimalarm.ui.weekdayInitials
+import com.ultimalarm.ui.withTap
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
@@ -103,6 +104,7 @@ fun AlarmEditorScreen(
             onDelete = { viewModel.delete(onDone) },
             onTime = viewModel::setTime,
             onLabel = viewModel::setLabel,
+            onRingtone = viewModel::setRingtone,
             onMode = viewModel::setMode,
             onOnceDate = viewModel::setOnceDate,
             onToggleWeekDay = viewModel::toggleWeekDay,
@@ -121,6 +123,7 @@ class EditorActions(
     val onDelete: () -> Unit = {},
     val onTime: (LocalTime) -> Unit = {},
     val onLabel: (String) -> Unit = {},
+    val onRingtone: (String?) -> Unit = {},
     val onMode: (EditorMode) -> Unit = {},
     val onOnceDate: (LocalDate) -> Unit = {},
     val onToggleWeekDay: (DayOfWeek) -> Unit = {},
@@ -184,6 +187,8 @@ fun AlarmEditorContent(state: EditorState, actions: EditorActions, now: ZonedDat
             }
 
             LabelField(state.label, actions.onLabel)
+
+            SoundField(state.ringtone, actions.onRingtone)
 
             Summary(state, next, now)
 
@@ -284,6 +289,7 @@ private val Weekend = setOf(DayOfWeek.SATURDAY, DayOfWeek.SUNDAY)
 private fun WeeklySection(state: EditorState, actions: EditorActions) {
     val colors = glassColors
     val initials = weekdayInitials()
+    val toggleDay = withTap(actions.onToggleWeekDay)
     val names = remember { DayOfWeek.entries.map { it.getDisplayName(java.time.format.TextStyle.FULL, AppLocale) } }
     Column {
         SectionTitle(stringResource(R.string.weekly_title))
@@ -300,7 +306,7 @@ private fun WeeklySection(state: EditorState, actions: EditorActions) {
                         .weight(1f)
                         .aspectRatio(1f)
                         .glass(CircleShape, { fill.value }, colors.border)
-                        .toggleable(value = selected, role = Role.Checkbox, onValueChange = { actions.onToggleWeekDay(day) })
+                        .toggleable(value = selected, role = Role.Checkbox, onValueChange = { toggleDay(day) })
                         .semantics { contentDescription = names[day.value - 1] },
                     contentAlignment = Alignment.Center,
                 ) {

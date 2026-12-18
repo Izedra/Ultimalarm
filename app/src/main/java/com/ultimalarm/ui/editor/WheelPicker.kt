@@ -25,11 +25,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.PlatformTextStyle
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.ultimalarm.ui.LocalUiSounds
 import com.ultimalarm.ui.theme.glassColors
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlin.math.abs
@@ -66,10 +70,15 @@ fun WheelPicker(
         }
     }
 
+    val sounds = LocalUiSounds.current
     LaunchedEffect(state, count) {
         snapshotFlow { centered }
             .distinctUntilChanged()
-            .collect { onChange(it.mod(count)) }
+            .collect {
+                // Solo suena cuando la rueda gira por el dedo o la inercia, no al colocarse sola.
+                if (state.isScrollInProgress) sounds?.tick()
+                onChange(it.mod(count))
+            }
     }
 
     // Si el valor cambia desde fuera (por ejemplo, al cargar la alarma), gira hasta él.
@@ -80,9 +89,23 @@ fun WheelPicker(
     }
 
     // Dos estilos fijos en vez de copiar el estilo en cada elemento de la rueda.
+    // El tamaño sale de la altura de la casilla, en dp y no en sp, para que el
+    // tamaño de letra del sistema no haga los números más altos que su casilla.
+    // La línea mide lo mismo que la casilla y los dígitos van centrados en ella,
+    // sin el hueco extra de la fuente arriba y abajo.
+    val density = LocalDensity.current
     val display = MaterialTheme.typography.displayLarge
-    val selectedStyle = remember(display) { display.copy(fontSize = display.fontSize * 0.9f) }
-    val otherStyle = remember(display) { display.copy(fontSize = display.fontSize * 0.6f) }
+    val (selectedStyle, otherStyle) = remember(display, density, itemHeight) {
+        with(density) {
+            fun sized(fraction: Float) = display.copy(
+                fontSize = (itemHeight * fraction).toSp(),
+                lineHeight = itemHeight.toSp(),
+                lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.Both),
+                platformStyle = PlatformTextStyle(includeFontPadding = false),
+            )
+            sized(0.85f) to sized(0.55f)
+        }
+    }
     // El degradado que desvanece los extremos se crea una vez.
     val fade = remember {
         Brush.verticalGradient(

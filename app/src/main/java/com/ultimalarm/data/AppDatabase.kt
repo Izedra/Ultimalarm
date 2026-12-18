@@ -8,7 +8,7 @@ import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
-@Database(entities = [AlarmEntity::class], version = 2, exportSchema = true)
+@Database(entities = [AlarmEntity::class], version = 3, exportSchema = true)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun alarmDao(): AlarmDao
 
@@ -25,7 +25,7 @@ abstract class AppDatabase : RoomDatabase() {
             val deviceContext = context.createDeviceProtectedStorageContext()
             moveFromCredentialStorage(context, deviceContext)
             return Room.databaseBuilder(deviceContext, AppDatabase::class.java, NAME)
-                .addMigrations(MIGRATION_1_2)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                 .build()
         }
 
@@ -56,5 +56,12 @@ internal val MIGRATION_1_2 = object : Migration(1, 2) {
         }
         // Android 14 trae SQLite 3.39, que ya admite DROP COLUMN.
         db.execSQL("ALTER TABLE alarms DROP COLUMN yearly")
+    }
+}
+
+/** Versión 3: cada alarma puede tener su propio sonido. */
+internal val MIGRATION_2_3 = object : Migration(2, 3) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE alarms ADD COLUMN ringtone TEXT")
     }
 }

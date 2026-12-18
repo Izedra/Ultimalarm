@@ -12,6 +12,7 @@ fun AlarmEntity.toAlarm(): Alarm = Alarm(
     id = id,
     time = LocalTime.of(hour, minute),
     label = label,
+    ringtone = ringtone,
     enabled = enabled,
     schedule = when (mode) {
         AlarmMode.ONCE -> AlarmSchedule.Once(LocalDate.parse(requireNotNull(onceDate)))
@@ -28,6 +29,7 @@ fun Alarm.toEntity(): AlarmEntity {
         hour = time.hour,
         minute = time.minute,
         label = label,
+        ringtone = ringtone,
         enabled = enabled,
         mode = AlarmMode.ONCE,
     )

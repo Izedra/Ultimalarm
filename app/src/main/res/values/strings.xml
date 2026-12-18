@@ -67,4 +67,8 @@
     <string name="permission_full_screen">Para que la alarma aparezca con el móvil bloqueado, permite las notificaciones a pantalla completa.</string>
     <string name="permission_exact_alarm">Ultimalarm no puede programar alarmas exactas.</string>
     <string name="permission_allow">Permitir</string>
+    <string name="sound">Sonido</string>
+    <string name="sound_default">Tono de alarma del sistema</string>
+    <string name="sound_system">Tonos</string>
+    <string name="sound_file">Archivo de audio</string>
 </resources>

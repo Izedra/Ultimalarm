@@ -19,7 +19,9 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.rememberViewModelStoreOwner
+import com.ultimalarm.ui.LocalUiSounds
 import com.ultimalarm.ui.editor.AlarmEditorScreen
+import com.ultimalarm.ui.rememberUiSounds
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import com.ultimalarm.ui.list.AlarmListScreen
@@ -43,21 +45,24 @@ class MainActivity : ComponentActivity() {
         )
         setContent {
             UltimalarmTheme {
-                // LIST muestra la lista; 0 abre el editor para una alarma nueva y otro número, para esa alarma.
-                var screen by rememberSaveable { mutableStateOf(LIST) }
-                AnimatedContent(
-                    targetState = screen,
-                    transitionSpec = {
-                        (fadeIn() + scaleIn(initialScale = 0.96f)) togetherWith (fadeOut() + scaleOut(targetScale = 1.04f))
-                    },
-                    label = "screen",
-                ) { shown ->
-                    if (shown == LIST) {
-                        AlarmListScreen(onAdd = { screen = 0L }, onEdit = { screen = it.id })
-                    } else {
-                        // Cada visita al editor tiene su propio ViewModel, que se borra al salir.
-                        CompositionLocalProvider(LocalViewModelStoreOwner provides rememberViewModelStoreOwner()) {
-                            AlarmEditorScreen(alarmId = shown, onDone = { screen = LIST })
+                // Sonidos de la interfaz (rueda de la hora, botones y opciones).
+                CompositionLocalProvider(LocalUiSounds provides rememberUiSounds()) {
+                    // LIST muestra la lista; 0 abre el editor para una alarma nueva y otro número, para esa alarma.
+                    var screen by rememberSaveable { mutableStateOf(LIST) }
+                    AnimatedContent(
+                        targetState = screen,
+                        transitionSpec = {
+                            (fadeIn() + scaleIn(initialScale = 0.96f)) togetherWith (fadeOut() + scaleOut(targetScale = 1.04f))
+                        },
+                        label = "screen",
+                    ) { shown ->
+                        if (shown == LIST) {
+                            AlarmListScreen(onAdd = { screen = 0L }, onEdit = { screen = it.id })
+                        } else {
+                            // Cada visita al editor tiene su propio ViewModel, que se borra al salir.
+                            CompositionLocalProvider(LocalViewModelStoreOwner provides rememberViewModelStoreOwner()) {
+                                AlarmEditorScreen(alarmId = shown, onDone = { screen = LIST })
+                            }
                         }
                     }
                 }

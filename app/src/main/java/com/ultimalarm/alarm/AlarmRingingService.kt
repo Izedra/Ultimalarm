@@ -76,7 +76,7 @@ class AlarmRingingService : Service() {
         val title = alarm.label.ifBlank { getString(R.string.alarm_ringing_title) }
         val text = alarm.time.format(DateTimeFormatter.ofPattern("HH:mm"))
         getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, buildNotification(id, title, text))
-        startSound()
+        startSound(alarm.ringtone)
         autoSilence?.cancel()
         autoSilence = scope.launch {
             delay(AUTO_SILENCE_MINUTES * 60_000)
@@ -84,9 +84,10 @@ class AlarmRingingService : Service() {
         }
     }
 
-    private fun startSound() {
+    private fun startSound(ringtone: String?) {
         play(
             listOfNotNull(
+                ringtone?.let(Uri::parse),
                 RingtoneManager.getActualDefaultRingtoneUri(this, RingtoneManager.TYPE_ALARM),
                 RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM),
                 RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE),
