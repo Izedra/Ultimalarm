@@ -87,3 +87,14 @@ private fun normalize(time: LocalTime): LocalTime = time.withSecond(0).withNano(
  */
 fun Alarm.afterRinging(now: ZonedDateTime): Alarm =
     if (nextTrigger(this, now) == null) copy(enabled = false) else this
+
+/**
+ * Activa o desactiva la alarma. Al reactivar una alarma única cuyo día ya pasó,
+ * se mueve al día por defecto (hoy o mañana, según la hora), como hace el reloj
+ * de Android; si no, se activaría sin volver a sonar nunca.
+ */
+fun Alarm.withEnabled(enabled: Boolean, now: ZonedDateTime): Alarm {
+    val updated = copy(enabled = enabled)
+    if (!enabled || schedule !is AlarmSchedule.Once || nextTrigger(updated, now) != null) return updated
+    return updated.copy(schedule = AlarmSchedule.Once(defaultOnceDate(time, now.toLocalDateTime())))
+}

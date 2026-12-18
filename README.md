@@ -26,9 +26,13 @@ Abre la carpeta en Android Studio, o desde la terminal:
 ./gradlew :app:assembleDebug   # APK de depuración en app/build/outputs/apk/debug/
 ```
 
+## Google Play
+
+Todo lo necesario para publicar está en [`docs/google-play/`](docs/google-play/): los pasos en [`publicar.md`](docs/google-play/publicar.md), los textos de la ficha, la política de privacidad, las declaraciones de permisos y los gráficos de la tienda.
+
 ## Estado
 
 1. ✅ Proyecto base, modelo de alarmas y cálculo de la próxima alarma.
-2. ✅ Programar y hacer sonar las alarmas (AlarmManager, pantalla de alarma, reinicio del móvil).
-3. ✅ Pantallas definitivas de estilo cristal: lista y editor con los tres modos.
-4. ⏳ Pruebas en el móvil y preparación para Google Play.
+2. ✅ Programar y hacer sonar las alarmas.
+3. ✅ Interfaz de cristal: lista y editor con los tres modos.
+4. ✅ Versión 1.0.0 lista para Google Play (falta la prueba cerrada en Play Console).

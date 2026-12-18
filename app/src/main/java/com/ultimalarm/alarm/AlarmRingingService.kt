@@ -11,6 +11,7 @@ import android.content.pm.ServiceInfo
 import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.media.RingtoneManager
+import android.net.Uri
 import android.os.IBinder
 import android.os.PowerManager
 import android.os.VibrationAttributes
@@ -84,31 +85,56 @@ class AlarmRingingService : Service() {
     }
 
     private fun startSound() {
-        val uri = RingtoneManager.getActualDefaultRingtoneUri(this, RingtoneManager.TYPE_ALARM)
-            ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
-            ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE)
-        player = runCatching {
-            MediaPlayer().apply {
-                setAudioAttributes(
-                    AudioAttributes.Builder()
-                        .setUsage(AudioAttributes.USAGE_ALARM)
-                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                        .build(),
-                )
-                setDataSource(this@AlarmRingingService, uri)
-                isLooping = true
-                setWakeMode(this@AlarmRingingService, PowerManager.PARTIAL_WAKE_LOCK)
-                // Se prepara en segundo plano para no bloquear el hilo principal
-                // mientras se lee el tono; empieza a sonar en cuanto está listo.
-                setOnPreparedListener { it.start() }
-                prepareAsync()
-            }
-        }.getOrNull()
-
+        play(
+            listOfNotNull(
+                RingtoneManager.getActualDefaultRingtoneUri(this, RingtoneManager.TYPE_ALARM),
+                RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM),
+                RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE),
+                RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION),
+            ).distinct(),
+        )
         getSystemService(VibratorManager::class.java).defaultVibrator.vibrate(
             VibrationEffect.createWaveform(longArrayOf(0, 800, 800), 0),
             VibrationAttributes.createForUsage(VibrationAttributes.USAGE_ALARM),
         )
+    }
+
+    /**
+     * Prueba los tonos en orden hasta que uno suene. Antes de desbloquear el móvil
+     * tras un reinicio, el tono elegido puede no estar disponible; la vibración
+     * sigue aunque no suene ninguno.
+     */
+    private fun play(uris: List<Uri>) {
+        val uri = uris.firstOrNull() ?: return
+        val next = uris.drop(1)
+        val mediaPlayer = MediaPlayer()
+        player = mediaPlayer
+        try {
+            mediaPlayer.setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_ALARM)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build(),
+            )
+            mediaPlayer.setDataSource(this, uri)
+            mediaPlayer.isLooping = true
+            mediaPlayer.setWakeMode(this, PowerManager.PARTIAL_WAKE_LOCK)
+            // Se prepara en segundo plano para no bloquear el hilo principal.
+            mediaPlayer.setOnPreparedListener { if (player === it) it.start() }
+            mediaPlayer.setOnErrorListener { failed, _, _ ->
+                failed.release()
+                if (player === failed) {
+                    player = null
+                    play(next)
+                }
+                true
+            }
+            mediaPlayer.prepareAsync()
+        } catch (e: Exception) {
+            mediaPlayer.release()
+            player = null
+            play(next)
+        }
     }
 
     private fun stopSound() {

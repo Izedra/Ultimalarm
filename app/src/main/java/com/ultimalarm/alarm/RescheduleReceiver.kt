@@ -30,6 +30,7 @@ class RescheduleReceiver : BroadcastReceiver() {
 
     private companion object {
         val HANDLED = setOf(
+            Intent.ACTION_LOCKED_BOOT_COMPLETED,
             Intent.ACTION_BOOT_COMPLETED,
             Intent.ACTION_MY_PACKAGE_REPLACED,
             Intent.ACTION_TIME_CHANGED,

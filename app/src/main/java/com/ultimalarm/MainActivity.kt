@@ -16,9 +16,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.rememberViewModelStoreOwner
 import com.ultimalarm.ui.editor.AlarmEditorScreen
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import com.ultimalarm.ui.list.AlarmListScreen
 import com.ultimalarm.ui.theme.UltimalarmTheme
 
@@ -28,6 +31,11 @@ private const val LIST = -1L
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Forzar la detención de la app o restaurar una copia borra las alarmas del
+        // sistema; al abrir la app se vuelven a programar todas.
+        if (savedInstanceState == null) {
+            lifecycleScope.launch(Dispatchers.Default) { (application as UltimalarmApp).controller.rescheduleAll() }
+        }
         // El fondo de cristal siempre es oscuro: iconos de la barra de estado claros.
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
