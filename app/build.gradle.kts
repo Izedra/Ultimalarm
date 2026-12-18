@@ -18,6 +18,11 @@ android {
         versionName = "0.1.0"
     }
 
+    // La app solo está en español: se quitan las traducciones de las librerías.
+    androidResources {
+        localeFilters += listOf("es")
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true

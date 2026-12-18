@@ -1,6 +1,7 @@
 package com.ultimalarm.data
 
 import android.content.Context
+import android.os.UserManager
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
@@ -12,10 +13,30 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun alarmDao(): AlarmDao
 
     companion object {
-        fun create(context: Context): AppDatabase =
-            Room.databaseBuilder(context, AppDatabase::class.java, "ultimalarm.db")
+        private const val NAME = "ultimalarm.db"
+
+        /**
+         * La base de datos vive en el almacenamiento protegido por dispositivo,
+         * que se puede leer antes de desbloquear el móvil tras un reinicio. Así
+         * las alarmas se vuelven a programar y suenan aunque nadie haya
+         * desbloqueado todavía.
+         */
+        fun create(context: Context): AppDatabase {
+            val deviceContext = context.createDeviceProtectedStorageContext()
+            moveFromCredentialStorage(context, deviceContext)
+            return Room.databaseBuilder(deviceContext, AppDatabase::class.java, NAME)
                 .addMigrations(MIGRATION_1_2)
                 .build()
+        }
+
+        /** Las versiones anteriores guardaban la base de datos en el almacenamiento normal. */
+        private fun moveFromCredentialStorage(context: Context, deviceContext: Context) {
+            val userManager = context.getSystemService(UserManager::class.java)
+            if (!userManager.isUserUnlocked) return
+            if (deviceContext.getDatabasePath(NAME).exists()) return
+            if (!context.getDatabasePath(NAME).exists()) return
+            deviceContext.moveDatabaseFrom(context, NAME)
+        }
     }
 }
 

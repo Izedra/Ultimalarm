@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Copia en la nube y paso a un móvil nuevo: se copian las alarmas (la base de
+    datos, que está en el almacenamiento protegido por dispositivo).
+-->
+<data-extraction-rules>
+    <cloud-backup>
+        <include domain="device_database" path="ultimalarm.db" />
+    </cloud-backup>
+    <device-transfer>
+        <include domain="device_database" path="ultimalarm.db" />
+    </device-transfer>
+</data-extraction-rules>
