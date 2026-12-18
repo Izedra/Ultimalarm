@@ -1,16 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ultimalarm: cristal con agujas de reloj, anillo de energía en órbita, destello y ondas de alarma. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Esfera del reloj -->
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M54,30a24,24 0,1 0,0.01 0z" />
-    <!-- Agujas -->
-    <path
-        android:strokeColor="#3949AB"
-        android:strokeWidth="4"
-        android:strokeLineCap="round"
-        android:pathData="M54,54L54,40M54,54L64,60" />
+    <!-- Ajusta el dibujo a la zona segura del icono adaptativo (círculo de 66dp). -->
+    <group android:pivotX="54" android:pivotY="48.5" android:scaleX="0.88" android:scaleY="0.88" android:translateY="5.5">
+        <path
+            android:pathData="M24,62 A30,9 0 0 1 84,62"
+            android:strokeColor="#B29B7BFF"
+            android:strokeWidth="3"
+            android:strokeLineCap="round" />
+        <group android:translateX="54" android:translateY="52">
+            <path
+                android:pathData="M0.00,-32.00 L-16.00,-18.56 L-6.08,-18.56 Z"
+                android:fillColor="#FFD8FFF8" />
+            <path
+                android:pathData="M0.00,-32.00 L-6.08,-18.56 L6.08,-18.56 Z"
+                android:fillColor="#FF9EF5EA" />
+            <path
+                android:pathData="M0.00,-32.00 L6.08,-18.56 L16.00,-18.56 Z"
+                android:fillColor="#FF9A7BFF" />
+            <path
+                android:pathData="M-16.00,-18.56 L-16.00,18.56 L-6.08,18.56 L-6.08,-18.56 Z"
+                android:fillColor="#FF62E6D8" />
+            <path
+                android:pathData="M-6.08,-18.56 L-6.08,18.56 L6.08,18.56 L6.08,-18.56 Z"
+                android:fillColor="#FF3FC1C9" />
+            <path
+                android:pathData="M6.08,-18.56 L6.08,18.56 L16.00,18.56 L16.00,-18.56 Z"
+                android:fillColor="#FF6B48E6" />
+            <path
+                android:pathData="M-16.00,18.56 L0.00,32.00 L-6.08,18.56 Z"
+                android:fillColor="#FF2C9AA6" />
+            <path
+                android:pathData="M-6.08,18.56 L0.00,32.00 L6.08,18.56 Z"
+                android:fillColor="#FF2A6FB0" />
+            <path
+                android:pathData="M6.08,18.56 L0.00,32.00 L16.00,18.56 Z"
+                android:fillColor="#FF3B2394" />
+            <path
+                android:pathData="M0.00,-32.00 L16.00,-18.56 L16.00,18.56 L0.00,32.00 L-16.00,18.56 L-16.00,-18.56 Z"
+                android:strokeColor="#FF1E1250"
+                android:strokeWidth="1.2"
+                android:strokeLineJoin="round" />
+        </group>
+        <path
+            android:pathData="M54,52 L54,40 M54,52 L61,56"
+            android:fillColor="#FF000000"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="2.4"
+            android:strokeLineCap="round" />
+        <path
+            android:pathData="M52,52a2,2 0,1 0,4 0a2,2 0,1 0,-4 0z"
+            android:fillColor="#FFFFFFFF" />
+        <path
+            android:pathData="M24,62 A30,9 0 0 0 84,62"
+            android:strokeColor="#FFE4D9FF"
+            android:strokeWidth="3.4"
+            android:strokeLineCap="round" />
+        <path
+            android:pathData="M76.5,66.2a4,4 0,1 0,8 0a4,4 0,1 0,-8 0z"
+            android:fillColor="#FFFFFFFF"
+            android:strokeColor="#FF5FF0DC"
+            android:strokeWidth="2" />
+        <path
+            android:pathData="M41,22 A16,16 0 0 0 38,32 M67,22 A16,16 0 0 1 70,32"
+            android:strokeColor="#FFB9A3FF"
+            android:strokeWidth="2.4"
+            android:strokeLineCap="round" />
+        <path
+            android:pathData="M54,13 Q54,19 58,19 Q54,19 54,25 Q54,19 50,19 Q54,19 54,13 Z"
+            android:fillColor="#FFFFFFFF"
+            android:strokeColor="#FF1E1250"
+            android:strokeWidth="0.8" />
+    </group>
 </vector>
