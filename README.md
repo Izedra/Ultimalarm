@@ -32,3 +32,20 @@ Abre la carpeta en Android Studio, o desde la terminal:
 2. ✅ Programar y hacer sonar las alarmas (AlarmManager, pantalla de alarma, reinicio del móvil).
 3. ✅ Pantallas definitivas de estilo cristal: lista y editor con los tres modos.
 4. ⏳ Pruebas en el móvil y preparación para Google Play.
+
+## APK desde GitHub
+
+GitHub Actions compila la app con el workflow [`APK`](.github/workflows/apk.yml):
+
+- **En cada push a `main` y en cada pull request** pasa las pruebas y genera la APK. Descárgala en la pestaña **Actions**: abre el run y baja el artefacto `ultimalarm-apk` al final de la página.
+- **A mano:** Actions > APK > **Run workflow**.
+- **Con una etiqueta `v*`** (por ejemplo `v1.0.0`) crea además una **Release** con la APK adjunta.
+
+Sin más configuración se genera la APK de depuración, que se instala sin problema en tu móvil. Para que genere también la APK de lanzamiento firmada, añade estos secretos en Settings > Secrets and variables > Actions:
+
+| Secreto | Valor |
+|---|---|
+| `SIGNING_KEYSTORE_BASE64` | El archivo `.jks` en base64 (`base64 -w0 clave.jks`) |
+| `SIGNING_STORE_PASSWORD` | Contraseña del almacén |
+| `SIGNING_KEY_ALIAS` | Alias de la clave |
+| `SIGNING_KEY_PASSWORD` | Contraseña de la clave |
