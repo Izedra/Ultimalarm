@@ -19,6 +19,8 @@ android {
         val runNumber = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull()
         versionCode = runNumber ?: 1
         versionName = "0.1.${runNumber ?: 0}"
+        // Las APK compiladas fuera de GitHub no buscan actualizaciones.
+        buildConfigField("boolean", "UPDATES_ENABLED", (runNumber != null).toString())
     }
 
     // La app solo está en español: se quitan las traducciones de las librerías.
@@ -61,6 +63,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 
     testOptions {
@@ -85,6 +88,8 @@ dependencies {
     implementation(libs.compose.material3)
     implementation(libs.compose.ui.tooling.preview)
     debugImplementation(libs.compose.ui.tooling)
+
+    implementation(libs.androidx.work.runtime)
 
     implementation(libs.room.runtime)
     implementation(libs.room.ktx)

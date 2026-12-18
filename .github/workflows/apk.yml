@@ -2,16 +2,16 @@
 #
 # - Cada push a main, cada pull request y a mano (Actions > APK > Run workflow):
 #   pasa las pruebas y sube la APK como artefacto del run.
-# - Al subir una etiqueta v* (por ejemplo v1.0.0): además crea una Release con la APK.
+# - En cada push a main, si están los secretos de firma (ver README): además publica
+#   una Release v0.1.<número de compilación> con la APK firmada. La app la detecta,
+#   avisa con una notificación y se actualiza con un botón.
 #
-# Si el repositorio tiene los secretos de firma (ver README), se genera también la
-# APK de lanzamiento firmada; si no, solo la de depuración.
+# Sin los secretos de firma solo se genera la APK de depuración.
 name: APK
 
 on:
   push:
     branches: [main]
-    tags: ["v*"]
   pull_request:
   workflow_dispatch:
 
@@ -74,9 +74,19 @@ jobs:
           path: dist/*.apk
           if-no-files-found: error
 
-      - name: Release
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: Preparar la Release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && env.SIGNING_KEYSTORE_BASE64 != ''
+        run: |
+          mkdir -p release
+          cp app/build/outputs/apk/release/app-release.apk release/ultimalarm.apk
+
+      - name: Publicar la Release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && env.SIGNING_KEYSTORE_BASE64 != ''
         uses: softprops/action-gh-release@v3
         with:
-          files: dist/*.apk
+          tag_name: v0.1.${{ github.run_number }}
+          name: Ultimalarm 0.1.${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
+          files: release/ultimalarm.apk
           generate_release_notes: true
+          make_latest: true

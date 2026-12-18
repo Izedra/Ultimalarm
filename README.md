@@ -39,9 +39,17 @@ GitHub Actions compila la app con el workflow [`APK`](.github/workflows/apk.yml)
 
 - **En cada push a `main` y en cada pull request** pasa las pruebas y genera la APK. Descárgala en la pestaña **Actions**: abre el run y baja el artefacto `ultimalarm-apk` al final de la página.
 - **A mano:** Actions > APK > **Run workflow**.
-- **Con una etiqueta `v*`** (por ejemplo `v1.0.0`) crea además una **Release** con la APK adjunta.
+- **En cada push a `main` con los secretos de firma** publica además una **Release** `v0.1.<n>` con `ultimalarm.apk`.
 
-Sin más configuración se genera la APK de depuración, que se instala sin problema en tu móvil. Para que genere también la APK de lanzamiento firmada, añade estos secretos en Settings > Secrets and variables > Actions:
+El número de versión (`versionCode`) es el número de compilación de GitHub, así que siempre sube. Con la firma fija, cada APK nueva se instala encima de la anterior sin desinstalar y sin perder las alarmas.
+
+### Actualizaciones dentro de la app
+
+Las APK compiladas en GitHub consultan la última Release pública al abrirse y cada 12 horas. Si hay una versión nueva, muestran una notificación; al pulsar **Actualizar**, la app descarga la APK y Android pide confirmar la instalación. La primera vez, Android pide además permitir que Ultimalarm instale aplicaciones.
+
+### Secretos de firma
+
+Sin ellos se genera solo la APK de depuración, con una firma distinta en cada compilación, y no hay Releases. Añádelos en Settings > Secrets and variables > Actions:
 
 | Secreto | Valor |
 |---|---|
