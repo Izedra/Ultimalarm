@@ -52,13 +52,15 @@ fun AlarmListScreen(viewModel: AlarmListViewModel = viewModel(factory = AlarmLis
             }
         },
     ) { padding ->
+        Column(Modifier.fillMaxSize().padding(padding)) {
+        PermissionBanners()
         if (alarms.isEmpty()) {
-            Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Text(stringResource(R.string.no_alarms), style = MaterialTheme.typography.bodyLarge)
             }
         } else {
             LazyColumn(
-                modifier = Modifier.fillMaxSize().padding(padding),
+                modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
@@ -70,6 +72,7 @@ fun AlarmListScreen(viewModel: AlarmListViewModel = viewModel(factory = AlarmLis
                     )
                 }
             }
+        }
         }
     }
 }

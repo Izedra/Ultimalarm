@@ -80,3 +80,11 @@ private fun nextYearlyOccurrence(
 /** Las alarmas suenan al principio del minuto. */
 private fun normalize(time: LocalTime): LocalTime = time.withSecond(0).withNano(0)
 
+
+/**
+ * Cómo queda [this] después de sonar: una alarma única se desactiva y las de
+ * repetición siguen activas para su próxima vez. Unas fechas concretas sin
+ * más fechas futuras también se desactivan.
+ */
+fun Alarm.afterRinging(now: ZonedDateTime): Alarm =
+    if (nextTrigger(this, now) == null) copy(enabled = false) else this

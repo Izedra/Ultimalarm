@@ -188,3 +188,35 @@ class NextTriggerTest {
         assertEquals(at(2026, 12, 18, 18, 0), nextTrigger(a, now.toLocalDateTime(), madrid))
     }
 }
+
+class AfterRingingTest {
+    private val madrid = ZoneId.of("Europe/Madrid")
+    private val ringing = ZonedDateTime.of(2026, 12, 18, 7, 0, 0, 0, madrid)
+
+    @Test
+    fun `alarma unica se desactiva al sonar`() {
+        val a = Alarm(time = LocalTime.of(7, 0), schedule = AlarmSchedule.Once(LocalDate.of(2026, 12, 18)))
+        assertEquals(false, a.afterRinging(ringing).enabled)
+    }
+
+    @Test
+    fun `alarma semanal sigue activa al sonar`() {
+        val a = Alarm(time = LocalTime.of(7, 0), schedule = AlarmSchedule.Weekly(setOf(FRIDAY)))
+        assertEquals(true, a.afterRinging(ringing).enabled)
+    }
+
+    @Test
+    fun `dias concretos siguen activos si quedan fechas`() {
+        val a = Alarm(
+            time = LocalTime.of(7, 0),
+            schedule = AlarmSchedule.SpecificDates(setOf(LocalDate.of(2026, 12, 18), LocalDate.of(2027, 1, 6))),
+        )
+        assertEquals(true, a.afterRinging(ringing).enabled)
+    }
+
+    @Test
+    fun `dias concretos se desactivan al sonar la ultima fecha`() {
+        val a = Alarm(time = LocalTime.of(7, 0), schedule = AlarmSchedule.SpecificDates(setOf(LocalDate.of(2026, 12, 18))))
+        assertEquals(false, a.afterRinging(ringing).enabled)
+    }
+}
