@@ -55,4 +55,16 @@
     <string name="dates_in_past">Todas las fechas ya han pasado</string>
     <string name="previous_month">Mes anterior</string>
     <string name="next_month">Mes siguiente</string>
+
+    <!-- Alarma sonando y permisos -->
+    <string name="alarm_ringing_title">Alarma</string>
+    <string name="snooze">Posponer</string>
+    <string name="snooze_minutes">Posponer %1$d min</string>
+    <string name="dismiss">Apagar</string>
+    <string name="channel_alarms">Alarmas</string>
+    <string name="channel_alarms_description">La alarma que está sonando</string>
+    <string name="permission_notifications">Sin permiso de notificaciones, las alarmas no se pueden mostrar.</string>
+    <string name="permission_full_screen">Para que la alarma aparezca con el móvil bloqueado, permite las notificaciones a pantalla completa.</string>
+    <string name="permission_exact_alarm">Ultimalarm no puede programar alarmas exactas.</string>
+    <string name="permission_allow">Permitir</string>
 </resources>

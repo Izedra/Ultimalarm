@@ -6,11 +6,11 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.ultimalarm.UltimalarmApp
+import com.ultimalarm.alarm.AlarmController
 import com.ultimalarm.core.Alarm
 import com.ultimalarm.core.AlarmDate
 import com.ultimalarm.core.AlarmSchedule
 import com.ultimalarm.core.defaultOnceDate
-import com.ultimalarm.data.AlarmRepository
 import com.ultimalarm.ui.nextOccurrence
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -63,7 +63,7 @@ data class EditorState(
 }
 
 class AlarmEditorViewModel(
-    private val repository: AlarmRepository,
+    private val controller: AlarmController,
     private val alarmId: Long,
     private val clock: () -> LocalDateTime = LocalDateTime::now,
 ) : ViewModel() {
@@ -73,7 +73,7 @@ class AlarmEditorViewModel(
 
     init {
         viewModelScope.launch {
-            val existing = if (alarmId != 0L) repository.get(alarmId) else null
+            val existing = if (alarmId != 0L) controller.get(alarmId) else null
             _state.value = if (existing != null) stateFor(existing) else newAlarmState(clock())
         }
     }
@@ -118,11 +118,11 @@ class AlarmEditorViewModel(
 
     fun removeDate(date: AlarmDate) = _state.update { it.copy(dates = it.dates - date) }
 
-    /** Guarda y llama a [onDone] cuando ya está en la base de datos. */
+    /** Guarda y programa la alarma, y llama a [onDone] cuando ya está hecho. */
     fun save(onDone: () -> Unit) {
         val alarm = _state.value.toAlarm() ?: return
         viewModelScope.launch {
-            repository.save(alarm)
+            controller.save(alarm)
             onDone()
         }
     }
@@ -134,7 +134,7 @@ class AlarmEditorViewModel(
             schedule = AlarmSchedule.Once(_state.value.onceDate),
         )
         viewModelScope.launch {
-            if (alarm.id != 0L) repository.delete(alarm)
+            if (alarm.id != 0L) controller.delete(alarm)
             onDone()
         }
     }
@@ -143,7 +143,7 @@ class AlarmEditorViewModel(
         fun factory(alarmId: Long) = viewModelFactory {
             initializer {
                 val app = this[APPLICATION_KEY] as UltimalarmApp
-                AlarmEditorViewModel(app.repository, alarmId)
+                AlarmEditorViewModel(app.controller, alarmId)
             }
         }
 

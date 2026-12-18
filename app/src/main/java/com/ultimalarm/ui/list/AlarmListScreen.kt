@@ -41,6 +41,7 @@ import com.ultimalarm.core.Alarm
 import com.ultimalarm.core.AlarmDate
 import com.ultimalarm.core.AlarmSchedule
 import com.ultimalarm.core.nextTrigger
+import com.ultimalarm.ui.PermissionBanners
 import com.ultimalarm.ui.TimeFormat
 import com.ultimalarm.ui.glass.GlassBackground
 import com.ultimalarm.ui.glass.GlassCard
@@ -69,7 +70,7 @@ fun AlarmListScreen(
     viewModel: AlarmListViewModel = viewModel(factory = AlarmListViewModel.Factory),
 ) {
     val alarms by viewModel.alarms.collectAsStateWithLifecycle()
-    AlarmListContent(alarms, onAdd, onEdit, onToggle = viewModel::setEnabled)
+    AlarmListContent(alarms, onAdd, onEdit, onToggle = viewModel::setEnabled, banners = { PermissionBanners() })
 }
 
 /** Hora actual, que se actualiza al empezar cada minuto. */
@@ -92,6 +93,8 @@ fun AlarmListContent(
     onEdit: (Alarm) -> Unit,
     onToggle: (Alarm, Boolean) -> Unit,
     now: ZonedDateTime = rememberNow(),
+    /** Avisos que van entre la cabecera y las alarmas (los permisos que faltan). */
+    banners: @Composable () -> Unit = {},
 ) {
     val colors = glassColors
     val bars = WindowInsets.systemBars.asPaddingValues()
@@ -124,6 +127,7 @@ fun AlarmListContent(
                     )
                 }
             }
+            item(key = "banners") { banners() }
             if (alarms.isEmpty()) {
                 item(key = "empty") { EmptyState(onAdd) }
             }
