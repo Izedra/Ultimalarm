@@ -73,4 +73,30 @@ class EditorStateTest {
         assertEquals(LocalDate.of(2027, 3, 10), nextOccurrence(MonthDay.of(3, 10), today))
         assertEquals(LocalDate.of(2028, 2, 29), nextOccurrence(MonthDay.of(2, 29), today))
     }
+
+    @Test
+    fun `con repetir cada ano, las fechas nuevas son anuales`() {
+        val state = EditorState(mode = EditorMode.DATES, newDatesYearly = true)
+            .withToggledDate(LocalDate.of(2027, 3, 10))
+        assertEquals(setOf<AlarmDate>(AlarmDate.Yearly(MonthDay.of(3, 10))), state.dates)
+        assertTrue(state.allYearly)
+        assertTrue(state.withToggledDate(LocalDate.of(2027, 3, 10)).dates.isEmpty())
+    }
+
+    @Test
+    fun `repetir cada ano cambia todas las fechas marcadas y vuelve atras`() {
+        val today = LocalDate.of(2026, 12, 18)
+        val state = EditorState(
+            mode = EditorMode.DATES,
+            dates = setOf(AlarmDate.Fixed(LocalDate.of(2027, 3, 10)), AlarmDate.Fixed(LocalDate.of(2027, 8, 27))),
+        )
+        assertFalse(state.allYearly)
+        val yearly = state.withAllYearly(true, today)
+        assertEquals(
+            setOf<AlarmDate>(AlarmDate.Yearly(MonthDay.of(3, 10)), AlarmDate.Yearly(MonthDay.of(8, 27))),
+            yearly.dates,
+        )
+        assertTrue(yearly.allYearly)
+        assertEquals(state.dates, yearly.withAllYearly(false, today).dates)
+    }
 }

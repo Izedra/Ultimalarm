@@ -71,4 +71,7 @@
     <string name="sound_default">Tono de alarma del sistema</string>
     <string name="sound_system">Tonos</string>
     <string name="sound_file">Archivo de audio</string>
+    <string name="repeat_every_year">Repetir cada año</string>
+    <string name="repeat_every_year_on">Las fechas suenan todos los años</string>
+    <string name="repeat_every_year_off">Las fechas suenan solo ese año</string>
 </resources>

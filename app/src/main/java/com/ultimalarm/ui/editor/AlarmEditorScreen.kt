@@ -64,6 +64,7 @@ import com.ultimalarm.ui.glass.GlassChip
 import com.ultimalarm.ui.glass.GlassIconButton
 import com.ultimalarm.ui.glass.GlassIcons
 import com.ultimalarm.ui.glass.GlassSegmentedControl
+import com.ultimalarm.ui.glass.GlassSwitch
 import com.ultimalarm.ui.glass.glass
 import com.ultimalarm.ui.list.rememberNow
 import com.ultimalarm.ui.longDate
@@ -111,6 +112,7 @@ fun AlarmEditorScreen(
             onWeekDays = viewModel::setWeekDays,
             onToggleDate = viewModel::toggleDate,
             onToggleYearly = viewModel::toggleYearly,
+            onAllYearly = viewModel::setAllYearly,
             onRemoveDate = viewModel::removeDate,
         ),
     )
@@ -130,6 +132,7 @@ class EditorActions(
     val onWeekDays: (Set<DayOfWeek>) -> Unit = {},
     val onToggleDate: (LocalDate) -> Unit = {},
     val onToggleYearly: (AlarmDate) -> Unit = {},
+    val onAllYearly: (Boolean) -> Unit = {},
     val onRemoveDate: (AlarmDate) -> Unit = {},
 )
 
@@ -337,6 +340,8 @@ private fun DatesSection(state: EditorState, today: LocalDate, actions: EditorAc
     Column {
         SectionTitle(stringResource(R.string.dates_title))
         Spacer(Modifier.height(12.dp))
+        YearlySwitch(state.allYearly, actions.onAllYearly)
+        Spacer(Modifier.height(16.dp))
         GlassCalendar(
             month = month,
             onMonthChange = { month = it },
@@ -358,6 +363,36 @@ private fun DatesSection(state: EditorState, today: LocalDate, actions: EditorAc
     }
 }
 
+/**
+ * Interruptor «Repetir cada año», encima del calendario: con él activado, las
+ * fechas se repiten todos los años (cumpleaños, aniversarios…). Cada fecha de la
+ * lista se puede cambiar luego por separado.
+ */
+@Composable
+private fun YearlySwitch(yearly: Boolean, onYearly: (Boolean) -> Unit) {
+    val colors = glassColors
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .glass(RoundedCornerShape(20.dp))
+            .padding(start = 16.dp, end = 12.dp, top = 12.dp, bottom = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(GlassIcons.Repeat, contentDescription = null, tint = colors.content, modifier = Modifier.size(22.dp))
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(R.string.repeat_every_year), style = MaterialTheme.typography.titleSmall, color = colors.content)
+            Text(
+                stringResource(if (yearly) R.string.repeat_every_year_on else R.string.repeat_every_year_off),
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.contentMuted,
+            )
+        }
+        Spacer(Modifier.width(12.dp))
+        GlassSwitch(checked = yearly, onCheckedChange = onYearly)
+    }
+}
+
 @Composable
 private fun DateRow(date: AlarmDate, today: LocalDate, actions: EditorActions) {
     val colors = glassColors
@@ -366,21 +401,22 @@ private fun DateRow(date: AlarmDate, today: LocalDate, actions: EditorActions) {
         Modifier
             .fillMaxWidth()
             .glass(RoundedCornerShape(20.dp))
-            .padding(start = 16.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
+            .padding(start = 16.dp, end = 6.dp, top = 10.dp, bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(Modifier.weight(1f)) {
+        // La pastilla «Cada año» va debajo de la fecha para que no se apriete en pantallas estrechas.
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(longDate(date), style = MaterialTheme.typography.bodyLarge, color = colors.content)
             if (past) {
                 Text(stringResource(R.string.date_past), style = MaterialTheme.typography.bodySmall, color = colors.warning)
             }
+            GlassChip(
+                text = stringResource(R.string.every_year),
+                selected = date is AlarmDate.Yearly,
+                onClick = { actions.onToggleYearly(date) },
+                icon = GlassIcons.Repeat,
+            )
         }
-        GlassChip(
-            text = stringResource(R.string.every_year),
-            selected = date is AlarmDate.Yearly,
-            onClick = { actions.onToggleYearly(date) },
-            icon = GlassIcons.Repeat,
-        )
         Spacer(Modifier.width(4.dp))
         GlassIconButton(
             icon = GlassIcons.Close,

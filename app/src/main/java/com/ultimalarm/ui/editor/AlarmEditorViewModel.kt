@@ -43,6 +43,8 @@ data class EditorState(
     val dates: Set<AlarmDate> = emptySet(),
     /** URI del sonido elegido; null para el tono de alarma del sistema. */
     val ringtone: String? = null,
+    /** Si las fechas que se marquen en el calendario se repiten cada año. */
+    val newDatesYearly: Boolean = false,
 ) {
     val isNew: Boolean get() = id == 0L
 
@@ -62,6 +64,42 @@ data class EditorState(
 
     /** ¿Está marcado [day] por una fecha que se repite cada año? */
     fun isYearly(day: LocalDate): Boolean = AlarmDate.Yearly(MonthDay.from(day)) in dates
+
+    /**
+     * Marca o desmarca [day] en el calendario. Las fechas nuevas se repiten cada
+     * año si [newDatesYearly] está activado; si no, son solo de ese año.
+     */
+    fun withToggledDate(day: LocalDate): EditorState {
+        val fixed = AlarmDate.Fixed(day)
+        val yearly = AlarmDate.Yearly(MonthDay.from(day))
+        val updated = when {
+            fixed in dates -> dates - fixed
+            yearly in dates -> dates - yearly
+            newDatesYearly -> dates + yearly
+            else -> dates + fixed
+        }
+        return copy(dates = updated)
+    }
+
+    /**
+     * Activa o desactiva «Repetir cada año» para todas las fechas: cambia las ya
+     * marcadas y las que se marquen después. Una fecha anual que pasa a ser de un
+     * solo año toma su próxima vez a partir de [today].
+     */
+    fun withAllYearly(yearly: Boolean, today: LocalDate): EditorState = copy(
+        newDatesYearly = yearly,
+        dates = dates.map { date ->
+            when {
+                yearly && date is AlarmDate.Fixed -> AlarmDate.Yearly(MonthDay.from(date.date))
+                !yearly && date is AlarmDate.Yearly -> AlarmDate.Fixed(nextOccurrence(date.monthDay, today))
+                else -> date
+            }
+        }.toSet(),
+    )
+
+    /** ¿Se repiten cada año todas las fechas marcadas (y las que se marquen)? */
+    val allYearly: Boolean
+        get() = if (dates.isEmpty()) newDatesYearly else dates.all { it is AlarmDate.Yearly }
 }
 
 class AlarmEditorViewModel(
@@ -100,16 +138,9 @@ class AlarmEditorViewModel(
     fun setWeekDays(days: Set<DayOfWeek>) = _state.update { it.copy(weekDays = days) }
 
     /** Marca o desmarca [day] en el calendario de días concretos. Los días nuevos son de año fijo. */
-    fun toggleDate(day: LocalDate) = _state.update {
-        val fixed = AlarmDate.Fixed(day)
-        val yearly = AlarmDate.Yearly(MonthDay.from(day))
-        val dates = when {
-            fixed in it.dates -> it.dates - fixed
-            yearly in it.dates -> it.dates - yearly
-            else -> it.dates + fixed
-        }
-        it.copy(dates = dates)
-    }
+    fun toggleDate(day: LocalDate) = _state.update { it.withToggledDate(day) }
+
+    fun setAllYearly(yearly: Boolean) = _state.update { it.withAllYearly(yearly, clock().toLocalDate()) }
 
     /** Pasa una fecha de año fijo a anual, o al revés (a su próxima vez a partir de hoy). */
     fun toggleYearly(date: AlarmDate) = _state.update {
@@ -166,7 +197,11 @@ class AlarmEditorViewModel(
             return when (val s = alarm.schedule) {
                 is AlarmSchedule.Once -> base.copy(mode = EditorMode.ONCE, onceDate = s.date, onceDateChosen = true)
                 is AlarmSchedule.Weekly -> base.copy(mode = EditorMode.WEEKLY, weekDays = s.days)
-                is AlarmSchedule.SpecificDates -> base.copy(mode = EditorMode.DATES, dates = s.dates)
+                is AlarmSchedule.SpecificDates -> base.copy(
+                    mode = EditorMode.DATES,
+                    dates = s.dates,
+                    newDatesYearly = s.dates.all { it is AlarmDate.Yearly },
+                )
             }
         }
     }
