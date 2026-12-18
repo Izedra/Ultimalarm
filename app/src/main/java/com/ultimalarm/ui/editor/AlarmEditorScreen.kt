@@ -37,6 +37,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -283,14 +284,14 @@ private val Weekend = setOf(DayOfWeek.SATURDAY, DayOfWeek.SUNDAY)
 private fun WeeklySection(state: EditorState, actions: EditorActions) {
     val colors = glassColors
     val initials = weekdayInitials()
-    val names = DayOfWeek.entries.map { it.getDisplayName(java.time.format.TextStyle.FULL, AppLocale) }
+    val names = remember { DayOfWeek.entries.map { it.getDisplayName(java.time.format.TextStyle.FULL, AppLocale) } }
     Column {
         SectionTitle(stringResource(R.string.weekly_title))
         Spacer(Modifier.height(16.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             DayOfWeek.entries.forEach { day ->
                 val selected = day in state.weekDays
-                val fill by animateColorAsState(
+                val fill = animateColorAsState(
                     if (selected) colors.accent.copy(alpha = 0.9f) else colors.surface,
                     label = "weekday",
                 )
@@ -298,7 +299,7 @@ private fun WeeklySection(state: EditorState, actions: EditorActions) {
                     Modifier
                         .weight(1f)
                         .aspectRatio(1f)
-                        .glass(CircleShape, fill, colors.border)
+                        .glass(CircleShape, { fill.value }, colors.border)
                         .toggleable(value = selected, role = Role.Checkbox, onValueChange = { actions.onToggleWeekDay(day) })
                         .semantics { contentDescription = names[day.value - 1] },
                     contentAlignment = Alignment.Center,

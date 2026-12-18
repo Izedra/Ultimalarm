@@ -26,6 +26,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -98,7 +99,9 @@ fun AlarmListContent(
 ) {
     val colors = glassColors
     val bars = WindowInsets.systemBars.asPaddingValues()
-    val soonest = alarms.mapNotNull { nextTrigger(it, now) }.minOrNull()
+    // La próxima vez de cada alarma se calcula una vez por minuto, no en cada recomposición.
+    val triggers = remember(alarms, now) { alarms.associate { it.id to nextTrigger(it, now) } }
+    val soonest = remember(triggers) { triggers.values.filterNotNull().minOrNull() }
 
     GlassBackground {
         LazyColumn(
@@ -134,6 +137,7 @@ fun AlarmListContent(
             items(alarms, key = { it.id }) { alarm ->
                 AlarmCard(
                     alarm = alarm,
+                    next = triggers[alarm.id],
                     now = now,
                     onClick = { onEdit(alarm) },
                     onToggle = { onToggle(alarm, it) },
@@ -180,13 +184,13 @@ private fun EmptyState(onAdd: () -> Unit) {
 @Composable
 private fun AlarmCard(
     alarm: Alarm,
+    next: ZonedDateTime?,
     now: ZonedDateTime,
     onClick: () -> Unit,
     onToggle: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colors = glassColors
-    val next = nextTrigger(alarm, now)
     GlassCard(modifier.fillMaxWidth().animateContentSize(), onClick = onClick) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f).alpha(if (alarm.enabled) 1f else 0.5f)) {

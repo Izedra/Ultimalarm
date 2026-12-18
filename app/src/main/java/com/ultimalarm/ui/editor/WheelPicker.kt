@@ -79,6 +79,20 @@ fun WheelPicker(
         }
     }
 
+    // Dos estilos fijos en vez de copiar el estilo en cada elemento de la rueda.
+    val display = MaterialTheme.typography.displayLarge
+    val selectedStyle = remember(display) { display.copy(fontSize = display.fontSize * 0.9f) }
+    val otherStyle = remember(display) { display.copy(fontSize = display.fontSize * 0.6f) }
+    // El degradado que desvanece los extremos se crea una vez.
+    val fade = remember {
+        Brush.verticalGradient(
+            0f to Color.Transparent,
+            0.35f to Color.Black,
+            0.65f to Color.Black,
+            1f to Color.Transparent,
+        )
+    }
+
     Box(
         modifier
             .width(width)
@@ -95,15 +109,7 @@ fun WheelPicker(
                 .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
                 .drawWithContent {
                     drawContent()
-                    drawRect(
-                        Brush.verticalGradient(
-                            0f to Color.Transparent,
-                            0.35f to Color.Black,
-                            0.65f to Color.Black,
-                            1f to Color.Transparent,
-                        ),
-                        blendMode = BlendMode.DstIn,
-                    )
+                    drawRect(fade, blendMode = BlendMode.DstIn)
                 },
         ) {
             items(count * Loops) { index ->
@@ -111,9 +117,7 @@ fun WheelPicker(
                 Box(Modifier.fillMaxWidth().height(itemHeight), contentAlignment = Alignment.Center) {
                     Text(
                         label(index.mod(count)),
-                        style = MaterialTheme.typography.displayLarge.copy(
-                            fontSize = MaterialTheme.typography.displayLarge.fontSize * if (selected) 0.9f else 0.6f,
-                        ),
+                        style = if (selected) selectedStyle else otherStyle,
                         color = if (selected) colors.content else colors.contentMuted,
                     )
                 }

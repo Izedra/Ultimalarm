@@ -7,7 +7,6 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,10 +23,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -165,7 +164,8 @@ private fun DayCell(
     onClick: () -> Unit,
 ) {
     val colors = glassColors
-    val fill by animateColorAsState(
+    // El color animado se lee al dibujar: marcar un día no vuelve a componer el mes.
+    val fill = animateColorAsState(
         if (selected) colors.accent.copy(alpha = 0.9f) else Color.Transparent,
         label = "day",
     )
@@ -175,7 +175,7 @@ private fun DayCell(
             .padding(3.dp)
             .size(40.dp)
             .clip(CircleShape)
-            .background(fill, CircleShape)
+            .drawBehind { drawRect(fill.value) }
             .then(
                 when {
                     yearly -> Modifier.border(2.dp, Color.White.copy(alpha = 0.9f), CircleShape)

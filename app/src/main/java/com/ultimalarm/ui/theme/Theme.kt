@@ -62,7 +62,7 @@ private val glassTypography = Typography(
 @Composable
 fun UltimalarmTheme(content: @Composable () -> Unit) {
     val context = LocalContext.current
-    val scheme = dynamicDarkColorScheme(context)
+    val scheme = remember(context) { dynamicDarkColorScheme(context) }
     val glass = remember(scheme) {
         GlassColors(
             backgroundTop = lerp(Color(0xFF0B0F1E), scheme.primary, 0.10f),
