@@ -23,10 +23,26 @@ android {
         localeFilters += listOf("es")
     }
 
+    // Firma de la APK de lanzamiento. Solo se usa si están definidas estas
+    // variables de entorno (en GitHub Actions salen de los secretos del repositorio);
+    // sin ellas, la versión de lanzamiento queda sin firmar.
+    val signingStoreFile = System.getenv("SIGNING_STORE_FILE")
+    signingConfigs {
+        if (!signingStoreFile.isNullOrBlank()) {
+            create("release") {
+                storeFile = file(signingStoreFile)
+                storePassword = System.getenv("SIGNING_STORE_PASSWORD")
+                keyAlias = System.getenv("SIGNING_KEY_ALIAS")
+                keyPassword = System.getenv("SIGNING_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
+            signingConfig = signingConfigs.findByName("release")
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
