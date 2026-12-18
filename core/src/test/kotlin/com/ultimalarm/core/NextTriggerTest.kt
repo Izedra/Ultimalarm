@@ -239,3 +239,28 @@ class AfterRingingTest {
         assertEquals(false, a.afterRinging(ringing).enabled)
     }
 }
+
+class WithEnabledTest {
+    private val madrid = ZoneId.of("Europe/Madrid")
+    private val now = ZonedDateTime.of(2026, 12, 18, 14, 15, 0, 0, madrid)
+
+    @Test
+    fun `reactivar una alarma unica pasada la mueve a hoy o manana`() {
+        val a = Alarm(time = LocalTime.of(18, 0), schedule = AlarmSchedule.Once(LocalDate.of(2026, 12, 1)), enabled = false)
+        assertEquals(AlarmSchedule.Once(LocalDate.of(2026, 12, 18)), a.withEnabled(true, now).schedule)
+        val b = a.copy(time = LocalTime.of(7, 0))
+        assertEquals(AlarmSchedule.Once(LocalDate.of(2026, 12, 19)), b.withEnabled(true, now).schedule)
+    }
+
+    @Test
+    fun `reactivar una alarma unica futura no cambia su dia`() {
+        val a = Alarm(time = LocalTime.of(7, 0), schedule = AlarmSchedule.Once(LocalDate.of(2027, 3, 10)), enabled = false)
+        assertEquals(a.copy(enabled = true), a.withEnabled(true, now))
+    }
+
+    @Test
+    fun `desactivar no cambia el dia`() {
+        val a = Alarm(time = LocalTime.of(7, 0), schedule = AlarmSchedule.Once(LocalDate.of(2026, 12, 1)))
+        assertEquals(a.copy(enabled = false), a.withEnabled(false, now))
+    }
+}
