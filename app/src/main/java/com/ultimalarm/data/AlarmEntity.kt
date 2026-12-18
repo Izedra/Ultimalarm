@@ -13,7 +13,8 @@ enum class AlarmMode { ONCE, WEEKLY, SPECIFIC_DATES }
  * Solo se usan las columnas del modo de la alarma:
  * - ONCE: [onceDate], en formato ISO (2027-03-10).
  * - WEEKLY: [weekDays], una máscara de bits con lunes = 1, martes = 2, … domingo = 64.
- * - SPECIFIC_DATES: [specificDates], fechas ISO separadas por comas, y [yearly].
+ * - SPECIFIC_DATES: [specificDates], fechas separadas por comas: las de año fijo en
+ *   ISO (2027-03-10) y las anuales sin año (--03-10).
  */
 @Entity(tableName = "alarms")
 data class AlarmEntity(
@@ -26,5 +27,4 @@ data class AlarmEntity(
     val onceDate: String? = null,
     val weekDays: Int = 0,
     val specificDates: String? = null,
-    val yearly: Boolean = false,
 )

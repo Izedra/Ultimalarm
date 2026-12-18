@@ -46,15 +46,14 @@ fun nextTrigger(alarm: Alarm, now: ZonedDateTime): ZonedDateTime? {
                 .firstNotNullOfOrNull { upcoming(it) }
 
         is AlarmSchedule.SpecificDates ->
-            if (schedule.yearly) {
-                schedule.dates
-                    .map { MonthDay.from(it) }
-                    .distinct()
-                    .mapNotNull { nextYearlyOccurrence(it, time, now, zone) }
-                    .minOrNull()
-            } else {
-                schedule.dates.mapNotNull { upcoming(it) }.minOrNull()
-            }
+            schedule.dates
+                .mapNotNull { date ->
+                    when (date) {
+                        is AlarmDate.Fixed -> upcoming(date.date)
+                        is AlarmDate.Yearly -> nextYearlyOccurrence(date.monthDay, time, now, zone)
+                    }
+                }
+                .minOrNull()
     }
 }
 

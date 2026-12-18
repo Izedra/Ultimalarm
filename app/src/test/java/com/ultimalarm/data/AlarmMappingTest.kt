@@ -1,10 +1,12 @@
 package com.ultimalarm.data
 
 import com.ultimalarm.core.Alarm
+import com.ultimalarm.core.AlarmDate
 import com.ultimalarm.core.AlarmSchedule
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
+import java.time.MonthDay
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -31,11 +33,25 @@ class AlarmMappingTest {
         Alarm(
             time = LocalTime.of(9, 0),
             schedule = AlarmSchedule.SpecificDates(
-                setOf(LocalDate.of(2027, 3, 10), LocalDate.of(2027, 8, 27), LocalDate.of(2027, 9, 3)),
-                yearly = true,
+                setOf(
+                    AlarmDate.Fixed(LocalDate.of(2027, 3, 10)),
+                    AlarmDate.Yearly(MonthDay.of(8, 27)),
+                    AlarmDate.Yearly(MonthDay.of(2, 29)),
+                ),
             ),
         ),
     )
+
+    @Test
+    fun `fechas anuales se guardan sin ano`() {
+        assertEquals("--08-27", formatAlarmDate(AlarmDate.Yearly(MonthDay.of(8, 27))))
+        assertEquals(AlarmDate.Fixed(LocalDate.of(2027, 3, 10)), parseAlarmDate("2027-03-10"))
+    }
+
+    @Test
+    fun `migracion de la version 1 quita el ano de las alarmas anuales`() {
+        assertEquals("--03-10,--08-27", yearlyDatesFromVersion1("2026-08-27,2026-03-10,2027-03-10"))
+    }
 
     @Test
     fun `mascara de dias de la semana`() {

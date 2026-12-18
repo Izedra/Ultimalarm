@@ -7,6 +7,7 @@ import java.time.DayOfWeek.WEDNESDAY
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
+import java.time.MonthDay
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import kotlin.test.Test
@@ -23,6 +24,12 @@ class NextTriggerTest {
 
     private fun at(y: Int, m: Int, d: Int, h: Int, min: Int) =
         ZonedDateTime.of(y, m, d, h, min, 0, 0, madrid)
+
+    private fun fixed(vararg dates: LocalDate) =
+        AlarmSchedule.SpecificDates(dates.map { AlarmDate.Fixed(it) }.toSet())
+
+    private fun yearly(vararg days: MonthDay) =
+        AlarmSchedule.SpecificDates(days.map { AlarmDate.Yearly(it) }.toSet())
 
     private fun alarm(time: String, schedule: AlarmSchedule, enabled: Boolean = true) =
         Alarm(time = LocalTime.parse(time), schedule = schedule, enabled = enabled)
@@ -122,9 +129,7 @@ class NextTriggerTest {
     fun `dias concretos elige la fecha futura mas proxima`() {
         val a = alarm(
             "08:00",
-            AlarmSchedule.SpecificDates(
-                setOf(LocalDate.of(2027, 9, 3), LocalDate.of(2027, 3, 10), LocalDate.of(2027, 8, 27)),
-            ),
+            fixed(LocalDate.of(2027, 9, 3), LocalDate.of(2027, 3, 10), LocalDate.of(2027, 8, 27)),
         )
         assertEquals(at(2027, 3, 10, 8, 0), nextTrigger(a, now))
     }
@@ -133,14 +138,14 @@ class NextTriggerTest {
     fun `dias concretos se salta las fechas pasadas`() {
         val a = alarm(
             "08:00",
-            AlarmSchedule.SpecificDates(setOf(LocalDate.of(2026, 12, 18), LocalDate.of(2026, 12, 20))),
+            fixed(LocalDate.of(2026, 12, 18), LocalDate.of(2026, 12, 20)),
         )
         assertEquals(at(2026, 12, 20, 8, 0), nextTrigger(a, now))
     }
 
     @Test
     fun `dias concretos con todas las fechas pasadas no suena`() {
-        val a = alarm("08:00", AlarmSchedule.SpecificDates(setOf(LocalDate.of(2026, 3, 10))))
+        val a = alarm("08:00", fixed(LocalDate.of(2026, 3, 10)))
         assertNull(nextTrigger(a, now))
     }
 
@@ -148,24 +153,35 @@ class NextTriggerTest {
     fun `dias concretos anuales pasan al ano siguiente`() {
         val a = alarm(
             "08:00",
-            AlarmSchedule.SpecificDates(
-                setOf(LocalDate.of(2026, 3, 10), LocalDate.of(2026, 8, 27), LocalDate.of(2026, 9, 3)),
-                yearly = true,
-            ),
+            yearly(MonthDay.of(3, 10), MonthDay.of(8, 27), MonthDay.of(9, 3)),
         )
         assertEquals(at(2027, 3, 10, 8, 0), nextTrigger(a, now))
     }
 
     @Test
     fun `dias concretos anuales suenan hoy si la hora no ha pasado`() {
-        val a = alarm("20:00", AlarmSchedule.SpecificDates(setOf(LocalDate.of(2020, 12, 18)), yearly = true))
+        val a = alarm("20:00", yearly(MonthDay.of(12, 18)))
         assertEquals(at(2026, 12, 18, 20, 0), nextTrigger(a, now))
     }
 
     @Test
     fun `29 de febrero anual espera al siguiente bisiesto`() {
-        val a = alarm("08:00", AlarmSchedule.SpecificDates(setOf(LocalDate.of(2024, 2, 29)), yearly = true))
+        val a = alarm("08:00", yearly(MonthDay.of(2, 29)))
         assertEquals(at(2028, 2, 29, 8, 0), nextTrigger(a, now))
+    }
+
+    @Test
+    fun `dias concretos mezcla fechas anuales y de ano fijo`() {
+        val a = alarm(
+            "08:00",
+            AlarmSchedule.SpecificDates(
+                setOf(AlarmDate.Fixed(LocalDate.of(2027, 5, 1)), AlarmDate.Yearly(MonthDay.of(2, 14))),
+            ),
+        )
+        assertEquals(at(2027, 2, 14, 8, 0), nextTrigger(a, now))
+        val later = at(2027, 2, 14, 9, 0)
+        assertEquals(at(2027, 5, 1, 8, 0), nextTrigger(a, later))
+        assertEquals(at(2028, 2, 14, 8, 0), nextTrigger(a, at(2027, 5, 1, 9, 0)))
     }
 
     @Test

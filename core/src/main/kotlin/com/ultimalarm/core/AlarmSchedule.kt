@@ -2,6 +2,7 @@ package com.ultimalarm.core
 
 import java.time.DayOfWeek
 import java.time.LocalDate
+import java.time.MonthDay
 
 /**
  * Cuándo suena una alarma. La hora del día va aparte, en [Alarm.time].
@@ -29,15 +30,23 @@ sealed interface AlarmSchedule {
      * Repetición en días concretos, por ejemplo el 10 de marzo, el 27 de agosto
      * y el 3 de septiembre.
      *
-     * Si [yearly] es true, solo cuentan el día y el mes de cada fecha y la alarma
-     * se repite todos los años. Un 29 de febrero anual suena solo en años bisiestos.
+     * Cada fecha decide por su cuenta si es de un año fijo ([AlarmDate.Fixed]) o si
+     * se repite todos los años ([AlarmDate.Yearly]), así que una misma alarma puede
+     * mezclar, por ejemplo, un cumpleaños anual con una cita de 2027.
      */
-    data class SpecificDates(
-        val dates: Set<LocalDate>,
-        val yearly: Boolean = false,
-    ) : AlarmSchedule {
+    data class SpecificDates(val dates: Set<AlarmDate>) : AlarmSchedule {
         init {
             require(dates.isNotEmpty()) { "Una alarma de días concretos necesita al menos una fecha" }
         }
     }
+}
+
+/** Una fecha de una alarma de [AlarmSchedule.SpecificDates]. */
+sealed interface AlarmDate {
+
+    /** Suena solo ese día de ese año. */
+    data class Fixed(val date: LocalDate) : AlarmDate
+
+    /** Suena ese día y mes todos los años. Un 29 de febrero suena solo en años bisiestos. */
+    data class Yearly(val monthDay: MonthDay) : AlarmDate
 }
