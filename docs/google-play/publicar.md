@@ -11,7 +11,7 @@
 
 1. **Cuenta de desarrollador de Google Play.** Regístrala en https://play.google.com/console (pago único de 25 USD y verificación de identidad).
 2. **Clave de subida.** Está en los archivos del proyecto (`firma/ultimalarm-upload.jks` y `firma/LEEME-clave.txt`, con las contraseñas). Guárdala en un gestor de contraseñas o en un sitio seguro y **no la subas al repositorio**. Con la firma de apps de Google Play, si la pierdes Google puede cambiarla, pero el proceso es lento.
-3. **Publicar la política de privacidad** en una URL pública. Lo más fácil: comparte de forma pública la página de la política de privacidad que te he dejado, o copia `privacidad.md` en Google Sites o en un gist público de GitHub. Rellena antes el correo de contacto.
+3. **Publicar la política de privacidad** en una URL pública. Lo más fácil es crear un gist público en https://gist.github.com con el contenido de `privacidad.md` (se ve bien porque es Markdown) o una página en Google Sites. Rellena antes el correo de contacto.
 4. **Capturas de pantalla** (de 2 a 8) desde tu móvil: la lista de alarmas, el editor en cada modo y la pantalla de alarma sonando.
 5. **Vídeo** para la declaración del servicio en primer plano (ver `permisos.md`).
 
