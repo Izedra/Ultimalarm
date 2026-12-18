@@ -1,6 +1,6 @@
 # Ultimalarm
 
-Aplicación de alarma para Android, escrita en Kotlin con Jetpack Compose (Android 15 o superior).
+Aplicación de alarma para Android, escrita en Kotlin con Jetpack Compose (Android 14 o superior).
 
 Además de la alarma única a una hora, permite:
 
@@ -11,3 +11,20 @@ Además de la alarma única a una hora, permite:
 ## Estructura
 
 - `core/`: lógica pura en Kotlin, sin dependencias de Android: el modelo de alarma y el cálculo de la próxima vez que suena. Se prueba con `./gradlew :core:test`.
+- `app/`: la app Android con Jetpack Compose. Guarda las alarmas con Room (`app/schemas/` tiene el esquema de la base de datos).
+
+## Compilar
+
+Abre la carpeta en Android Studio, o desde la terminal:
+
+```
+./gradlew test             # pruebas
+./gradlew :app:assembleDebug   # APK de depuración en app/build/outputs/apk/debug/
+```
+
+## Estado
+
+1. ✅ Proyecto base, modelo de alarmas y cálculo de la próxima alarma.
+2. ⏳ Programar y hacer sonar las alarmas (AlarmManager, pantalla de alarma, reinicio del móvil).
+3. ⏳ Pantallas definitivas: lista y editor con los tres modos.
+4. ⏳ Pruebas en el móvil y preparación para Google Play.

@@ -16,3 +16,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "Ultimalarm"
 include(":core")
+include(":app")

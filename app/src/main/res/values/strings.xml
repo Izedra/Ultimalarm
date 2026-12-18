@@ -1,0 +1,12 @@
+<resources>
+    <string name="app_name">Ultimalarm</string>
+    <string name="no_alarms">Todavía no hay alarmas</string>
+    <string name="add_example_alarm">Añadir alarma de ejemplo</string>
+    <string name="next_ring">Próxima: %1$s</string>
+    <string name="will_not_ring">No volverá a sonar</string>
+    <string name="mode_once">Una vez</string>
+    <string name="mode_weekly">Semanal</string>
+    <string name="mode_dates">Días concretos</string>
+    <string name="mode_dates_yearly">Días concretos, cada año</string>
+    <string name="delete">Borrar</string>
+</resources>
