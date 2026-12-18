@@ -98,8 +98,10 @@ class AlarmRingingService : Service() {
                 setDataSource(this@AlarmRingingService, uri)
                 isLooping = true
                 setWakeMode(this@AlarmRingingService, PowerManager.PARTIAL_WAKE_LOCK)
-                prepare()
-                start()
+                // Se prepara en segundo plano para no bloquear el hilo principal
+                // mientras se lee el tono; empieza a sonar en cuanto está listo.
+                setOnPreparedListener { it.start() }
+                prepareAsync()
             }
         }.getOrNull()
 

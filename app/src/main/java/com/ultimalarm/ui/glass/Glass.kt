@@ -4,9 +4,7 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -31,8 +29,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -50,8 +50,13 @@ import com.ultimalarm.ui.theme.glassColors
 val GlassShape = RoundedCornerShape(28.dp)
 
 /**
- * Fondo de la app: degradado oscuro con tres manchas de luz muy difuminadas,
- * que son lo que da sensación de cristal a las superficies que van encima.
+ * Fondo de la app: degradado oscuro con tres manchas de luz suaves, que son lo
+ * que da sensación de cristal a las superficies que van encima.
+ *
+ * Las manchas son degradados radiales y no círculos con desenfoque: se ven
+ * igual, pero un desenfoque de pantalla completa obliga a la GPU a recalcularlo
+ * en cada fotograma (al desplazar la lista o durante las transiciones) y un
+ * degradado no cuesta casi nada. Los pinceles se crean una vez por tamaño.
  */
 @Composable
 fun GlassBackground(modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
@@ -59,17 +64,39 @@ fun GlassBackground(modifier: Modifier = Modifier, content: @Composable BoxScope
     Box(
         modifier
             .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(colors.backgroundTop, colors.backgroundBottom))),
+            .drawWithCache {
+                val w = size.width
+                val h = size.height
+                val base = Brush.verticalGradient(listOf(colors.backgroundTop, colors.backgroundBottom))
+                val glows = listOf(
+                    glow(colors.glow1.copy(alpha = 0.55f), Offset(w * 0.05f, h * 0.12f), w * 0.55f),
+                    glow(colors.glow2.copy(alpha = 0.45f), Offset(w * 1.0f, h * 0.45f), w * 0.50f),
+                    glow(colors.glow3.copy(alpha = 0.40f), Offset(w * 0.2f, h * 0.95f), w * 0.60f),
+                )
+                onDrawBehind {
+                    drawRect(base)
+                    glows.forEach { (brush, center, radius) -> drawCircle(brush, radius, center) }
+                }
+            },
     ) {
-        Canvas(Modifier.fillMaxSize().blur(90.dp)) {
-            val w = size.width
-            val h = size.height
-            drawCircle(colors.glow1.copy(alpha = 0.55f), radius = w * 0.55f, center = Offset(w * 0.05f, h * 0.12f))
-            drawCircle(colors.glow2.copy(alpha = 0.45f), radius = w * 0.50f, center = Offset(w * 1.0f, h * 0.45f))
-            drawCircle(colors.glow3.copy(alpha = 0.40f), radius = w * 0.60f, center = Offset(w * 0.2f, h * 0.95f))
-        }
         content()
     }
+}
+
+/**
+ * Mancha de luz: el color lleno en el centro que se apaga hacia fuera. El radio
+ * crece un 35 % para imitar cómo el desenfoque extendía el círculo original.
+ */
+private fun glow(color: Color, center: Offset, radius: Float): Triple<Brush, Offset, Float> {
+    val r = radius * 1.35f
+    val brush = Brush.radialGradient(
+        0f to color,
+        0.45f to color.copy(alpha = color.alpha * 0.7f),
+        1f to color.copy(alpha = 0f),
+        center = center,
+        radius = r,
+    )
+    return Triple(brush, center, r)
 }
 
 /**
@@ -80,14 +107,33 @@ fun Modifier.glass(
     shape: Shape = GlassShape,
     fill: Color,
     border: Color,
+): Modifier = glass(shape, { fill }, border)
+
+/**
+ * Como [glass], pero el relleno se lee al dibujar. Si [fill] lee un color
+ * animado, la animación solo redibuja la superficie y no vuelve a componer
+ * el elemento en cada fotograma.
+ *
+ * Todo se dibuja en un solo nodo que guarda la forma y el pincel del borde
+ * mientras no cambie el tamaño.
+ */
+fun Modifier.glass(
+    shape: Shape = GlassShape,
+    fill: () -> Color,
+    border: Color,
 ): Modifier = this
     .clip(shape)
-    .background(Brush.verticalGradient(listOf(fill.copy(alpha = fill.alpha * 1.6f), fill)), shape)
-    .border(
-        width = 1.dp,
-        brush = Brush.verticalGradient(listOf(border, border.copy(alpha = border.alpha * 0.25f))),
-        shape = shape,
-    )
+    .drawWithCache {
+        val outline = shape.createOutline(size, layoutDirection, this)
+        val strokeBrush = Brush.verticalGradient(listOf(border, border.copy(alpha = border.alpha * 0.25f)))
+        // El recorte deja ver solo la mitad interior del trazo: queda un borde de 1 dp.
+        val stroke = Stroke(width = 2.dp.toPx())
+        onDrawBehind {
+            val color = fill()
+            drawOutline(outline, Brush.verticalGradient(listOf(color.copy(alpha = color.alpha * 1.6f), color)))
+            drawOutline(outline, strokeBrush, style = stroke)
+        }
+    }
 
 /** [glass] con los colores del tema. */
 @Composable
@@ -122,11 +168,11 @@ fun GlassSwitch(checked: Boolean, onCheckedChange: (Boolean) -> Unit, modifier: 
         animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy),
         label = "thumb",
     )
-    val track by animateColorAsState(if (checked) colors.accent.copy(alpha = 0.85f) else colors.surface, label = "track")
+    val track = animateColorAsState(if (checked) colors.accent.copy(alpha = 0.85f) else colors.surface, label = "track")
     Box(
         modifier
             .size(width = 54.dp, height = 32.dp)
-            .glass(CircleShape, track, colors.border)
+            .glass(CircleShape, { track.value }, colors.border)
             .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange),
         contentAlignment = Alignment.CenterStart,
     ) {
@@ -215,11 +261,11 @@ fun GlassChip(
     icon: ImageVector? = null,
 ) {
     val colors = glassColors
-    val fill by animateColorAsState(if (selected) colors.accent.copy(alpha = 0.85f) else colors.surface, label = "chip")
+    val fill = animateColorAsState(if (selected) colors.accent.copy(alpha = 0.85f) else colors.surface, label = "chip")
     val tint = if (selected) colors.onAccent else colors.content
     Row(
         modifier
-            .glass(CircleShape, fill, colors.border)
+            .glass(CircleShape, { fill.value }, colors.border)
             .toggleable(value = selected, role = Role.Checkbox, onValueChange = { onClick() })
             .padding(horizontal = 14.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,

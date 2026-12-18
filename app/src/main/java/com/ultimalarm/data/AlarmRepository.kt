@@ -2,12 +2,22 @@ package com.ultimalarm.data
 
 import com.ultimalarm.core.Alarm
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 
 /** Punto de acceso a las alarmas guardadas para el resto de la app. */
 class AlarmRepository(private val dao: AlarmDao) {
 
-    val alarms: Flow<List<Alarm>> = dao.observeAll().map { rows -> rows.map { it.toAlarm() } }
+    /**
+     * Las alarmas, ordenadas por hora. La conversión se hace fuera del hilo
+     * principal, y no se emite nada si una escritura deja la lista igual.
+     */
+    val alarms: Flow<List<Alarm>> = dao.observeAll()
+        .distinctUntilChanged()
+        .map { rows -> rows.map { it.toAlarm() } }
+        .flowOn(Dispatchers.Default)
 
     suspend fun getAll(): List<Alarm> = dao.getAll().map { it.toAlarm() }
 
