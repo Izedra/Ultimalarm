@@ -26,6 +26,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import com.ultimalarm.ui.list.AlarmListScreen
 import com.ultimalarm.ui.theme.UltimalarmTheme
+import com.ultimalarm.update.UpdateWorker
 
 /** Valor de la pantalla visible cuando se muestra la lista; cualquier otro es el editor. */
 private const val LIST = -1L
@@ -37,6 +38,8 @@ class MainActivity : ComponentActivity() {
         // sistema; al abrir la app se vuelven a programar todas.
         if (savedInstanceState == null) {
             lifecycleScope.launch(Dispatchers.Default) { (application as UltimalarmApp).controller.rescheduleAll() }
+            // Busca versiones nuevas ahora y cada 12 horas.
+            UpdateWorker.schedule(this)
         }
         // El fondo de cristal siempre es oscuro: iconos de la barra de estado claros.
         enableEdgeToEdge(

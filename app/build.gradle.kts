@@ -14,8 +14,13 @@ android {
         applicationId = "com.ultimalarm"
         minSdk = 34 // Android 14
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        // En GitHub Actions el número de versión sube en cada compilación, para que
+        // la APK nueva se instale encima de la anterior sin desinstalar.
+        val runNumber = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull()
+        versionCode = runNumber ?: 1
+        versionName = "0.1.${runNumber ?: 0}"
+        // Las APK compiladas fuera de GitHub no buscan actualizaciones.
+        buildConfigField("boolean", "UPDATES_ENABLED", (runNumber != null).toString())
     }
 
     // La app solo está en español: se quitan las traducciones de las librerías.
@@ -39,6 +44,10 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Con la clave fija, también la de depuración se instala encima de la de lanzamiento.
+            signingConfigs.findByName("release")?.let { signingConfig = it }
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
@@ -54,6 +63,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 
     testOptions {
@@ -78,6 +88,8 @@ dependencies {
     implementation(libs.compose.material3)
     implementation(libs.compose.ui.tooling.preview)
     debugImplementation(libs.compose.ui.tooling)
+
+    implementation(libs.androidx.work.runtime)
 
     implementation(libs.room.runtime)
     implementation(libs.room.ktx)
