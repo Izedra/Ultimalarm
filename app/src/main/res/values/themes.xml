@@ -1,0 +1,3 @@
+<resources>
+    <style name="Theme.Ultimalarm" parent="android:Theme.Material.Light.NoActionBar" />
+</resources>
