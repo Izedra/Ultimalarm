@@ -42,6 +42,7 @@ import com.ultimalarm.ui.glass.GlassIcons
 import com.ultimalarm.ui.longDate
 import com.ultimalarm.ui.theme.glassColors
 import com.ultimalarm.ui.weekdayInitials
+import com.ultimalarm.ui.withTap
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
@@ -169,6 +170,7 @@ private fun DayCell(
         if (selected) colors.accent.copy(alpha = 0.9f) else Color.Transparent,
         label = "day",
     )
+    val tap = withTap(onClick)
     val description = longDate(date) + if (yearly) ", " + stringResource(R.string.every_year) else ""
     Box(
         Modifier
@@ -183,7 +185,7 @@ private fun DayCell(
                     else -> Modifier
                 },
             )
-            .toggleable(value = selected, enabled = enabled, role = Role.Checkbox, onValueChange = { onClick() })
+            .toggleable(value = selected, enabled = enabled, role = Role.Checkbox, onValueChange = { tap() })
             .semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
     ) {

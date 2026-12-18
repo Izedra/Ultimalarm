@@ -6,6 +6,7 @@ import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -45,6 +46,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.ultimalarm.ui.theme.glassColors
+import com.ultimalarm.ui.withTap
 
 /** Forma por defecto de las tarjetas de cristal. */
 val GlassShape = RoundedCornerShape(28.dp)
@@ -153,7 +155,7 @@ fun GlassCard(
     Box(
         modifier
             .glass()
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+            .then(if (onClick != null) Modifier.clickable(onClick = withTap(onClick)) else Modifier)
             .padding(contentPadding),
         content = content,
     )
@@ -173,7 +175,7 @@ fun GlassSwitch(checked: Boolean, onCheckedChange: (Boolean) -> Unit, modifier: 
         modifier
             .size(width = 54.dp, height = 32.dp)
             .glass(CircleShape, { track.value }, colors.border)
-            .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange),
+            .toggleable(value = checked, role = Role.Switch, onValueChange = withTap(onCheckedChange)),
         contentAlignment = Alignment.CenterStart,
     ) {
         Box(
@@ -202,7 +204,7 @@ fun GlassIconButton(
         modifier
             .size(size)
             .glass(CircleShape, fill, colors.border)
-            .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
+            .clickable(enabled = enabled, role = Role.Button, onClick = withTap(onClick)),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
@@ -239,8 +241,9 @@ fun GlassButton(
     Row(
         modifier
             .glass(CircleShape, fill, colors.border)
-            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .clickable(enabled = enabled, role = Role.Button, onClick = withTap(onClick))
             .padding(horizontal = 20.dp, vertical = 12.dp),
+        horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) {
@@ -263,10 +266,11 @@ fun GlassChip(
     val colors = glassColors
     val fill = animateColorAsState(if (selected) colors.accent.copy(alpha = 0.85f) else colors.surface, label = "chip")
     val tint = if (selected) colors.onAccent else colors.content
+    val tap = withTap(onClick)
     Row(
         modifier
             .glass(CircleShape, { fill.value }, colors.border)
-            .toggleable(value = selected, role = Role.Checkbox, onValueChange = { onClick() })
+            .toggleable(value = selected, role = Role.Checkbox, onValueChange = { tap() })
             .padding(horizontal = 14.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -290,6 +294,7 @@ fun GlassSegmentedControl(
     modifier: Modifier = Modifier,
 ) {
     val colors = glassColors
+    val select = withTap(onSelect)
     BoxWithConstraints(
         modifier
             .fillMaxWidth()
@@ -318,7 +323,7 @@ fun GlassSegmentedControl(
                     Modifier
                         .weight(1f)
                         .clip(CircleShape)
-                        .selectable(selected = selected, role = Role.Tab, onClick = { onSelect(index) })
+                        .selectable(selected = selected, role = Role.Tab, onClick = { select(index) })
                         .padding(vertical = 12.dp, horizontal = 4.dp),
                     contentAlignment = Alignment.Center,
                 ) {

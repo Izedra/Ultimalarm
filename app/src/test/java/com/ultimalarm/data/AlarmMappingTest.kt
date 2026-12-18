@@ -58,4 +58,13 @@ class AlarmMappingTest {
         assertEquals(0b1000001, weekDaysToMask(setOf(DayOfWeek.MONDAY, DayOfWeek.SUNDAY)))
         assertEquals(DayOfWeek.entries.toSet(), weekDaysFromMask(0b1111111))
     }
+
+    @Test
+    fun `el sonido elegido se guarda y se recupera`() = roundTrip(
+        Alarm(
+            time = LocalTime.of(7, 0),
+            schedule = AlarmSchedule.Once(LocalDate.of(2027, 1, 7)),
+            ringtone = "content://media/internal/audio/media/42",
+        ),
+    )
 }

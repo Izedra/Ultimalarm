@@ -27,4 +27,6 @@ data class AlarmEntity(
     val onceDate: String? = null,
     val weekDays: Int = 0,
     val specificDates: String? = null,
+    /** URI del sonido elegido; null para el tono de alarma del sistema. */
+    val ringtone: String? = null,
 )

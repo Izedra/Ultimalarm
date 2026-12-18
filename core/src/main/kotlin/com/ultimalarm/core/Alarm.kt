@@ -10,6 +10,7 @@ import java.time.LocalTime
  * @property schedule qué días suena.
  * @property label etiqueta opcional que se muestra al sonar.
  * @property enabled si está activada.
+ * @property ringtone URI del sonido de la alarma, o null para el tono de alarma del sistema.
  */
 data class Alarm(
     val id: Long = 0,
@@ -17,4 +18,5 @@ data class Alarm(
     val schedule: AlarmSchedule,
     val label: String = "",
     val enabled: Boolean = true,
+    val ringtone: String? = null,
 )

@@ -41,6 +41,8 @@ data class EditorState(
     val onceDateChosen: Boolean = false,
     val weekDays: Set<DayOfWeek> = emptySet(),
     val dates: Set<AlarmDate> = emptySet(),
+    /** URI del sonido elegido; null para el tono de alarma del sistema. */
+    val ringtone: String? = null,
 ) {
     val isNew: Boolean get() = id == 0L
 
@@ -51,7 +53,7 @@ data class EditorState(
             EditorMode.WEEKLY -> if (weekDays.isEmpty()) return null else AlarmSchedule.Weekly(weekDays)
             EditorMode.DATES -> if (dates.isEmpty()) return null else AlarmSchedule.SpecificDates(dates)
         }
-        return Alarm(id = id, time = time, schedule = schedule, label = label.trim(), enabled = true)
+        return Alarm(id = id, time = time, schedule = schedule, label = label.trim(), enabled = true, ringtone = ringtone)
     }
 
     /** ¿Está marcado [day] en el calendario de días concretos? */
@@ -84,6 +86,8 @@ class AlarmEditorViewModel(
     }
 
     fun setLabel(label: String) = _state.update { it.copy(label = label) }
+
+    fun setRingtone(ringtone: String?) = _state.update { it.copy(ringtone = ringtone) }
 
     fun setMode(mode: EditorMode) = _state.update { it.copy(mode = mode) }
 
@@ -158,7 +162,7 @@ class AlarmEditorViewModel(
         }
 
         internal fun stateFor(alarm: Alarm): EditorState {
-            val base = EditorState(loaded = true, id = alarm.id, time = alarm.time, label = alarm.label)
+            val base = EditorState(loaded = true, id = alarm.id, time = alarm.time, label = alarm.label, ringtone = alarm.ringtone)
             return when (val s = alarm.schedule) {
                 is AlarmSchedule.Once -> base.copy(mode = EditorMode.ONCE, onceDate = s.date, onceDateChosen = true)
                 is AlarmSchedule.Weekly -> base.copy(mode = EditorMode.WEEKLY, weekDays = s.days)
