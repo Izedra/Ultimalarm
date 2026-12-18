@@ -25,6 +25,6 @@ Abre la carpeta en Android Studio, o desde la terminal:
 ## Estado
 
 1. ✅ Proyecto base, modelo de alarmas y cálculo de la próxima alarma.
-2. ⏳ Programar y hacer sonar las alarmas (AlarmManager, pantalla de alarma, reinicio del móvil).
+2. ✅ Programar y hacer sonar las alarmas (AlarmManager, pantalla de alarma, reinicio del móvil).
 3. ⏳ Pantallas definitivas: lista y editor con los tres modos.
 4. ⏳ Pruebas en el móvil y preparación para Google Play.
