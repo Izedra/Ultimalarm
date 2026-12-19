@@ -43,6 +43,8 @@ import com.ultimalarm.core.AlarmDate
 import com.ultimalarm.core.AlarmSchedule
 import com.ultimalarm.core.nextTrigger
 import com.ultimalarm.ui.PermissionBanners
+import com.ultimalarm.ui.UpdateBanner
+import com.ultimalarm.ui.rememberUpdatePrompt
 import com.ultimalarm.ui.TimeFormat
 import com.ultimalarm.ui.glass.GlassBackground
 import com.ultimalarm.ui.glass.GlassCard
@@ -71,7 +73,17 @@ fun AlarmListScreen(
     viewModel: AlarmListViewModel = viewModel(factory = AlarmListViewModel.Factory),
 ) {
     val alarms by viewModel.alarms.collectAsStateWithLifecycle()
-    AlarmListContent(alarms, onAdd, onEdit, onToggle = viewModel::setEnabled, banners = { PermissionBanners() })
+    val updates = rememberUpdatePrompt()
+    AlarmListContent(
+        alarms,
+        onAdd,
+        onEdit,
+        onToggle = viewModel::setEnabled,
+        banners = {
+            UpdateBanner(updates)
+            PermissionBanners()
+        },
+    )
 }
 
 /** Hora actual, que se actualiza al empezar cada minuto. */

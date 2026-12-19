@@ -45,7 +45,7 @@ El número de versión (`versionCode`) es el número de compilación de GitHub, 
 
 ### Actualizaciones dentro de la app
 
-Las APK compiladas en GitHub consultan la última Release pública al abrirse y cada 12 horas. Si hay una versión nueva, muestran una notificación; al pulsar **Actualizar**, la app descarga la APK y Android pide confirmar la instalación. La primera vez, Android pide además permitir que Ultimalarm instale aplicaciones.
+Las APK compiladas en GitHub consultan la última Release pública cada vez que se vuelve a la app (como mucho una vez por minuto) y, en segundo plano, cada hora. Si hay una versión nueva, aparece un aviso en la pantalla principal y una notificación. Al pulsar **Actualizar**, la app descarga la APK y Android pide confirmar la instalación. La primera vez, Android pide además permitir que Ultimalarm instale aplicaciones.
 
 ### Secretos de firma
 

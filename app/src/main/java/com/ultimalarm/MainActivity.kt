@@ -38,7 +38,7 @@ class MainActivity : ComponentActivity() {
         // sistema; al abrir la app se vuelven a programar todas.
         if (savedInstanceState == null) {
             lifecycleScope.launch(Dispatchers.Default) { (application as UltimalarmApp).controller.rescheduleAll() }
-            // Busca versiones nuevas ahora y cada 12 horas.
+            // Busca versiones nuevas en segundo plano cada hora.
             UpdateWorker.schedule(this)
         }
         // El fondo de cristal siempre es oscuro: iconos de la barra de estado claros.
