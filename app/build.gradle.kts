@@ -11,7 +11,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.ultimalarm"
+        applicationId = "com.izedra.ultimalarm"
         minSdk = 34 // Android 14
         targetSdk = 36
         // En GitHub Actions el número de versión sube en cada compilación, para que
