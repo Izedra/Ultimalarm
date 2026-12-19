@@ -109,19 +109,14 @@ fun AlarmListContent(
             contentPadding = PaddingValues(
                 start = 20.dp,
                 end = 20.dp,
-                top = bars.calculateTopPadding() + 24.dp,
+                top = bars.calculateTopPadding() + 12.dp,
                 bottom = bars.calculateBottomPadding() + 120.dp,
             ),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             item(key = "header") {
-                Column(Modifier.padding(start = 4.dp, bottom = 12.dp)) {
-                    Text(
-                        stringResource(R.string.app_name),
-                        style = MaterialTheme.typography.headlineMedium,
-                        color = colors.content,
-                    )
-                    Spacer(Modifier.height(4.dp))
+                // Sin título: solo la próxima alarma, para dejar más sitio a la lista.
+                Column(Modifier.padding(start = 4.dp, bottom = 4.dp)) {
                     Text(
                         text = if (soonest == null) stringResource(R.string.no_upcoming)
                         else nextRingText(soonest, now),
