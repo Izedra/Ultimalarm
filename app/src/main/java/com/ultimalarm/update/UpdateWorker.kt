@@ -43,14 +43,14 @@ class UpdateWorker(context: Context, params: WorkerParameters) : CoroutineWorker
 
         private val network = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
 
-        /** Una comprobación al abrir la app y otra cada 12 horas. */
+        /** Una comprobación al abrir la app y otra cada hora, aunque no se abra. */
         fun schedule(context: Context) {
             if (!UpdateChecker.enabled) return
             val work = WorkManager.getInstance(context)
             work.enqueueUniquePeriodicWork(
                 PERIODIC,
-                ExistingPeriodicWorkPolicy.KEEP,
-                PeriodicWorkRequestBuilder<UpdateWorker>(12, TimeUnit.HOURS).setConstraints(network).build(),
+                ExistingPeriodicWorkPolicy.UPDATE,
+                PeriodicWorkRequestBuilder<UpdateWorker>(1, TimeUnit.HOURS).setConstraints(network).build(),
             )
             work.enqueueUniqueWork(
                 NOW,

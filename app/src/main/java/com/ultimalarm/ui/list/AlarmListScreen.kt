@@ -43,6 +43,9 @@ import com.ultimalarm.core.AlarmDate
 import com.ultimalarm.core.AlarmSchedule
 import com.ultimalarm.core.nextTrigger
 import com.ultimalarm.ui.PermissionBanners
+import com.ultimalarm.ui.UpdateBanner
+import com.ultimalarm.ui.rememberUpdatePrompt
+import com.ultimalarm.update.UpdateChecker
 import com.ultimalarm.ui.TimeFormat
 import com.ultimalarm.ui.glass.GlassBackground
 import com.ultimalarm.ui.glass.GlassCard
@@ -71,7 +74,19 @@ fun AlarmListScreen(
     viewModel: AlarmListViewModel = viewModel(factory = AlarmListViewModel.Factory),
 ) {
     val alarms by viewModel.alarms.collectAsStateWithLifecycle()
-    AlarmListContent(alarms, onAdd, onEdit, onToggle = viewModel::setEnabled, banners = { PermissionBanners() })
+    val updates = rememberUpdatePrompt()
+    AlarmListContent(
+        alarms,
+        onAdd,
+        onEdit,
+        onToggle = viewModel::setEnabled,
+        onCheckUpdates = if (UpdateChecker.enabled) updates::checkNow else null,
+        checkingUpdates = updates.checking,
+        banners = {
+            UpdateBanner(updates)
+            PermissionBanners()
+        },
+    )
 }
 
 /** Hora actual, que se actualiza al empezar cada minuto. */
@@ -94,6 +109,9 @@ fun AlarmListContent(
     onEdit: (Alarm) -> Unit,
     onToggle: (Alarm, Boolean) -> Unit,
     now: ZonedDateTime = rememberNow(),
+    /** Botón de buscar actualizaciones; null lo oculta (APK compilada fuera de GitHub). */
+    onCheckUpdates: (() -> Unit)? = null,
+    checkingUpdates: Boolean = false,
     /** Avisos que van entre la cabecera y las alarmas (los permisos que faltan). */
     banners: @Composable () -> Unit = {},
 ) {
@@ -116,13 +134,26 @@ fun AlarmListContent(
         ) {
             item(key = "header") {
                 // Sin título: solo la próxima alarma, para dejar más sitio a la lista.
-                Column(Modifier.padding(start = 4.dp, bottom = 4.dp)) {
+                Row(
+                    Modifier.padding(start = 4.dp, bottom = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     Text(
                         text = if (soonest == null) stringResource(R.string.no_upcoming)
                         else nextRingText(soonest, now),
                         style = MaterialTheme.typography.bodyLarge,
                         color = colors.contentMuted,
+                        modifier = Modifier.weight(1f),
                     )
+                    if (onCheckUpdates != null) {
+                        GlassIconButton(
+                            icon = GlassIcons.Refresh,
+                            contentDescription = stringResource(R.string.update_check),
+                            onClick = onCheckUpdates,
+                            size = 40.dp,
+                            enabled = !checkingUpdates,
+                        )
+                    }
                 }
             }
             item(key = "banners") { banners() }
