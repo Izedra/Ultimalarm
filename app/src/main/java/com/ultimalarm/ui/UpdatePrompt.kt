@@ -2,7 +2,6 @@ package com.ultimalarm.ui
 
 import android.content.Context
 import android.os.SystemClock
-import android.widget.Toast
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -22,7 +21,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
-import com.ultimalarm.BuildConfig
 import com.ultimalarm.R
 import com.ultimalarm.ui.glass.GlassButton
 import com.ultimalarm.ui.glass.GlassShape
@@ -35,48 +33,36 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
 /**
- * Búsqueda de versiones nuevas desde la pantalla principal: sola cada vez que
- * se vuelve a la app, y a mano con el botón de la cabecera.
+ * Búsqueda de versiones nuevas desde la pantalla principal, cada vez que se
+ * abre la app o se vuelve a ella.
  */
 @Stable
 class UpdatePrompt(private val context: Context, private val scope: CoroutineScope) {
     var available by mutableStateOf<UpdateInfo?>(null)
         private set
-    var checking by mutableStateOf(false)
-        private set
+    private var checking = false
     private var lastCheck = 0L
 
     /** Al volver a la app; como mucho una vez por minuto. */
     fun checkQuietly() {
         if (lastCheck != 0L && SystemClock.elapsedRealtime() - lastCheck < 60_000) return
-        check(manual = false)
+        check()
     }
-
-    /** Botón «Buscar actualizaciones». */
-    fun checkNow() = check(manual = true)
 
     fun open(update: UpdateInfo) = context.startActivity(UpdateActivity.intent(context, update))
 
-    private fun check(manual: Boolean) {
+    private fun check() {
         if (checking || !UpdateChecker.enabled) return
         checking = true
         scope.launch {
-            val result = runCatching { UpdateChecker.check() }
-            lastCheck = SystemClock.elapsedRealtime()
-            checking = false
-            result.onSuccess { update ->
-                available = update
-                if (manual) {
-                    if (update != null) open(update)
-                    else toast(context.getString(R.string.update_up_to_date, BuildConfig.VERSION_NAME))
-                }
-            }.onFailure {
-                if (manual) toast(context.getString(R.string.update_check_failed))
+            // Sin conexión se deja el aviso como estaba y se reintenta al volver.
+            runCatching { UpdateChecker.check() }.onSuccess {
+                available = it
+                lastCheck = SystemClock.elapsedRealtime()
             }
+            checking = false
         }
     }
-
-    private fun toast(text: String) = Toast.makeText(context, text, Toast.LENGTH_SHORT).show()
 }
 
 @Composable
